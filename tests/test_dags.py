@@ -24,14 +24,14 @@ def test_dags_import_without_errors(dagbag):
 
 
 def test_collect_dag(dagbag):
-    dag = dagbag.get_dag("velib_collect")
+    dag = dagbag.dags["velib_collect"]
     assert dag.catchup is False
     assert dag.max_active_runs == 1
     assert {t.task_id for t in dag.tasks} == {"collect"}
 
 
 def test_transform_dag_order(dagbag):
-    dag = dagbag.get_dag("velib_transform")
+    dag = dagbag.dags["velib_transform"]
     freshness = dag.get_task("dbt_source_freshness")
     assert freshness.downstream_task_ids == {"dbt_build"}
     assert dag.get_task("dbt_build").downstream_task_ids == {"purge_raw"}

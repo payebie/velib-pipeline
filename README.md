@@ -163,7 +163,7 @@ pytest                                                # tests (ceux qui demanden
 - Une station publiée pour la première fois après des états déjà transformés reste marquée
   inconnue sur ces états passés (les modèles incrémentaux ne les relisent pas).
 - Toutes les briques tournent sur une seule machine (LocalExecutor, une instance PostgreSQL) : le
-  volume reste modeste (près de 1 400 stations, 288 flux par jour), un entrepôt en colonnes et un
+  volume reste modeste (environ 1 500 stations dans le flux, 288 flux d’état par jour), un entrepôt en colonnes et un
   exécuteur distribué ne se justifieraient qu'à plus grande échelle.
 - Pas d'alerte envoyée en cas d'échec : les échecs sont visibles dans Airflow et dans
   `monitoring.dq_status_hourly`.
