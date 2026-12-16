@@ -33,3 +33,51 @@ jobs:
       - run: ruff format --check .
       - run: pytest -v
 
+  dbt:
+    name: Transformations dbt (jeux d'essai)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: velib
+          POSTGRES_PASSWORD: velib
+          POSTGRES_DB: velib
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U velib" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      VELIB_DB_HOST: localhost
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e . -r requirements-dbt.txt
+      - name: Premier chargement (07:00 et 07:05)
+        run: |
+          python -m velib load-file station_information tests/fixtures/station_information.json
+          python -m velib load-file station_status tests/fixtures/station_status_1.json
+          python -m velib load-file station_status tests/fixtures/station_status_2.json
+      - name: dbt build (construction complète)
+        working-directory: dbt
+        run: dbt build
+      - name: Second chargement (nouvelle version des stations, flux de 08:05)
+        run: |
+          python -m velib load-file station_information tests/fixtures/station_information_v2.json
+          python -m velib load-file station_status tests/fixtures/station_status_3.json
+      - name: dbt build (incrémental)
+        working-directory: dbt
+        run: dbt build
+      - name: Contrôle des résultats attendus
+        env:
+          PGPASSWORD: velib
+        run: |
+          q() { psql -h localhost -U velib -d velib -tAc "$1"; }
+          test "$(q 'select count(*) from marts.fct_station_status')" = 17
+          test "$(q 'select count(*) from intermediate.int_velib__station_versions')" = 7
+          test "$(q "select capacity from marts.fct_station_status where station_id = 100000002 and feed_updated_at = '2026-12-14 08:05+00'")" = 32
+          test "$(q 'select count(*) from marts.dim_stations where not is_active')" = 1
+          echo "résultats conformes"

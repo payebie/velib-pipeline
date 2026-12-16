@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_velib__station_status
+    description: "État de chaque station à chaque flux reçu, extrait du JSON brut. Grain : station_id, feed_updated_at."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [station_id, feed_updated_at]
+      - expression_is_true:
+          name: stg_status_bike_types_add_up
+          description: "Le détail mécanique + électrique doit égaler le total de vélos disponibles."
+          arguments:
+            expression: "mechanical_available + ebike_available = bikes_available"
+          config:
+            severity: warn
+    columns:
+      - name: station_id
+        data_tests: [not_null]
+      - name: feed_updated_at
+        data_tests: [not_null]
+      - name: bikes_available
+        data_tests: [not_null, non_negative]
+      - name: mechanical_available
+        data_tests: [non_negative]
+      - name: ebike_available
+        data_tests: [non_negative]
+      - name: docks_available
+        data_tests: [not_null, non_negative]
+
+  - name: stg_velib__station_information
+    description: "Caractéristiques des stations dans chaque version publiée du flux. Grain : station_id, feed_updated_at."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [station_id, feed_updated_at]
+    columns:
+      - name: station_id
+        data_tests: [not_null]
+      - name: station_name
+        data_tests: [not_null]
+      - name: capacity
+        data_tests: [not_null, non_negative]
+      - name: latitude
+        data_tests:
+          - expression_is_true:
+              name: stg_information_latitude_in_paris_area
+              arguments:
+                expression: "latitude between 48.5 and 49.2"
+      - name: longitude
+        data_tests:
+          - expression_is_true:
+              name: stg_information_longitude_in_paris_area
+              arguments:
+                expression: "longitude between 1.9 and 2.8"

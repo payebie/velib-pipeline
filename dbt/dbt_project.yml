@@ -1,0 +1,41 @@
+name: velib
+version: "1.0.0"
+config-version: 2
+profile: velib
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "logs"]
+
+vars:
+  # Fuseau des agrégats horaires et des profils de journée.
+  local_timezone: "Europe/Paris"
+  # Un signal de station plus ancien que ce délai est considéré comme figé.
+  stale_after_minutes: 60
+  # Recouvrement relu à chaque exécution incrémentale, pour ne rien manquer d'un chargement concurrent.
+  incremental_lookback_minutes: 15
+  # Flux d'état attendus par heure (collecte toutes les 5 minutes).
+  expected_snapshots_per_hour: 12
+
+models:
+  velib:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+    monitoring:
+      +schema: monitoring
+      +materialized: table
+
+data_tests:
+  velib:
+    +store_failures: false
+
+flags:
+  send_anonymous_usage_stats: false

@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: dim_stations
+    description: "Une ligne par station publiée au moins une fois : dernière version connue, statut actif ou retiré."
+    columns:
+      - name: station_id
+        data_tests: [unique, not_null]
+      - name: capacity
+        data_tests: [non_negative]
+
+  - name: fct_station_status
+    description: >
+      État de chaque station à chaque flux reçu, avec la capacité valable à cet instant et des
+      indicateurs booléens (vide, pleine, signal figé, capacité dépassée). Grain : station_id, feed_updated_at.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [station_id, feed_updated_at]
+    columns:
+      - name: station_id
+        data_tests:
+          - not_null
+          - relationships:
+              name: fct_status_station_in_dim_stations
+              description: "Stations présentes dans l'état mais jamais publiées dans les caractéristiques."
+              arguments:
+                to: ref('dim_stations')
+                field: station_id
+              config:
+                severity: warn
+      - name: is_empty
+        description: "Station en service sans aucun vélo."
+      - name: is_full
+        description: "Station en service sans aucune bornette libre."
+      - name: is_stale
+        description: "Station installée dont le dernier signal date de plus de stale_after_minutes."
+      - name: exceeds_capacity
+        description: "Vélos + bornettes libres supérieurs à la capacité publiée : incohérence du flux."
+      - name: fill_rate
+        description: "Vélos disponibles rapportés à la capacité."
+
+  - name: fct_station_hourly
+    description: "Disponibilité de chaque station par heure, calculée sur les flux où elle était en service."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [station_id, hour_start]
+    columns:
+      - name: share_empty
+        data_tests:
+          - expression_is_true:
+              name: hourly_share_empty_between_0_and_1
+              arguments:
+                expression: "share_empty between 0 and 1"
+
+  - name: mart_network_hourly
+    description: "Vue d'ensemble du réseau heure par heure."
+    columns:
+      - name: hour_start
+        data_tests: [unique, not_null]
+
+  - name: mart_station_daily_profile
+    description: "Journée type de chaque station, par heure locale, jours ouvrés et week-end séparés."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [station_id, is_weekend, local_hour]
+
+unit_tests:
+  - name: hourly_shares_ignore_out_of_service_snapshots
+    description: >
+      Les parts de temps vide ou pleine et les moyennes ne portent que sur les flux où la station
+      était en service : un flux hors service ne compte ni comme vide ni dans la moyenne.
+    model: fct_station_hourly
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('fct_station_status')
+        rows:
+          - {station_id: 1, feed_updated_at: "2026-12-14 07:00:00+00", feed_updated_at_local: "2026-12-14 08:00:00", bikes_available: 0, mechanical_available: 0, ebike_available: 0, docks_available: 20, is_operational: true, is_empty: true, is_full: false, capacity: 20}
+          - {station_id: 1, feed_updated_at: "2026-12-14 07:05:00+00", feed_updated_at_local: "2026-12-14 08:05:00", bikes_available: 4, mechanical_available: 3, ebike_available: 1, docks_available: 16, is_operational: true, is_empty: false, is_full: false, capacity: 20}
+          - {station_id: 1, feed_updated_at: "2026-12-14 07:10:00+00", feed_updated_at_local: "2026-12-14 08:10:00", bikes_available: 0, mechanical_available: 0, ebike_available: 0, docks_available: 0, is_operational: false, is_empty: false, is_full: false, capacity: 20}
+    expect:
+      rows:
+        - {station_id: 1, hour_start: "2026-12-14 07:00:00+00", snapshot_count: 3, operational_snapshot_count: 2, avg_bikes_available: "2.00", min_bikes_available: 0, max_bikes_available: 4, share_empty: "0.500", share_full: "0.000"}

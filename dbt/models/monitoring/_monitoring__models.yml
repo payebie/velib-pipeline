@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: dq_status_hourly
+    description: "Complétude de la collecte et anomalies du flux, heure par heure."
+    columns:
+      - name: hour_start
+        data_tests: [unique, not_null]
+      - name: collection_completeness
+        description: "Flux reçus rapportés aux 12 attendus par heure (collecte toutes les 5 minutes)."

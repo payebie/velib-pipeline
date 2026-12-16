@@ -1,0 +1,63 @@
+name: Flux réel
+
+# Vérifie le pipeline sur les flux en ligne de Vélib' Métropole : format, chargement, dbt.
+# Séparé de la CI pour qu'une indisponibilité de l'API publique ne bloque pas les autres contrôles.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  flux-reel:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: velib
+          POSTGRES_PASSWORD: velib
+          POSTGRES_DB: velib
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U velib" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      VELIB_DB_HOST: localhost
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+      PGPASSWORD: velib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e . -r requirements-dbt.txt
+      - name: Deux collectes à une minute d'intervalle
+        run: |
+          python -m velib collect
+          sleep 65
+          python -m velib collect
+      - name: dbt build sur les données réelles
+        working-directory: dbt
+        run: dbt build
+      - name: Résumé
+        run: |
+          psql -h localhost -U velib -d velib -c "
+            select feed, count(*) as flux, max(station_count) as stations, max(feed_updated_at) as dernier_flux
+            from raw.gbfs_snapshots group by feed" -c "
+            select count(*) as stations, count(*) filter (where is_active) as actives,
+                   min(capacity) as capacite_min, max(capacity) as capacite_max
+            from marts.dim_stations" -c "
+            select * from monitoring.dq_status_hourly order by hour_start" -c "
+            select hour_start_local, avg_stations_reporting, avg_bikes_available, ebike_share, share_stations_empty
+            from marts.mart_network_hourly order by hour_start"
+          psql -h localhost -U velib -d velib -tAc "
+            select jsonb_pretty(jsonb_build_object(
+              'cles_racine', (select jsonb_agg(k) from jsonb_object_keys(payload) k),
+              'premiere_station', payload->'data'->'stations'->0))
+            from raw.gbfs_snapshots where feed = 'station_status' limit 1"
+          psql -h localhost -U velib -d velib -tAc "
+            select jsonb_pretty(payload->'data'->'stations'->0)
+            from raw.gbfs_snapshots where feed = 'station_information' limit 1"

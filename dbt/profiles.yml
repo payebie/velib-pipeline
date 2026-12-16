@@ -1,0 +1,14 @@
+# Connexion lue dans les mêmes variables que la collecte (VELIB_DB_*), voir .env.example.
+velib:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('VELIB_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('VELIB_DB_PORT', '5432') | as_number }}"
+      dbname: "{{ env_var('VELIB_DB_NAME', 'velib') }}"
+      user: "{{ env_var('VELIB_DB_USER', 'velib') }}"
+      password: "{{ env_var('VELIB_DB_PASSWORD', 'velib') }}"
+      schema: analytics
+      threads: 4
+      connect_timeout: 10

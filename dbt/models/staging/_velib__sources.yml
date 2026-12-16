@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: velib_raw
+    description: "Flux GBFS bruts de Vélib' Métropole, chargés par la collecte Python (velib.load)."
+    schema: raw
+    tables:
+      - name: gbfs_snapshots
+        description: "Une ligne par flux reçu ; le contenu du flux est stocké tel quel dans payload (JSONB)."
+        config:
+          loaded_at_field: loaded_at
+          freshness:
+            warn_after: {count: 15, period: minute}
+            error_after: {count: 60, period: minute}
+        columns:
+          - name: snapshot_id
+            data_tests: [unique, not_null]
+          - name: feed
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["station_information", "station_status"]
+          - name: feed_updated_at
+            description: "Horodatage publié par le flux (lastUpdatedOther), en UTC."
+            data_tests: [not_null]
+          - name: loaded_at
+            description: "Date d'insertion en base ; sert de repère aux modèles incrémentaux."
