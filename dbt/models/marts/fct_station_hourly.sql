@@ -1,6 +1,7 @@
 {{
     config(
         materialized='incremental',
+        full_refresh=false,
         incremental_strategy='delete+insert',
         unique_key=['station_id', 'hour_start'],
         indexes=[{'columns': ['station_id', 'hour_start'], 'unique': true}, {'columns': ['hour_start']}],

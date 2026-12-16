@@ -1,0 +1,12 @@
+.git
+.github
+**/__pycache__
+**/*.egg-info
+.venv
+venv
+logs
+dbt/target
+dbt/logs
+dashboard
+docs
+tests

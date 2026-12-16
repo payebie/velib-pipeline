@@ -1,0 +1,78 @@
+name: Stack Docker
+
+# Construit les images, démarre toute la stack avec docker compose, puis fait passer une collecte
+# et une transformation par le vrai chemin d'exécution (planificateur, LocalExecutor, API d'exécution)
+# sur les flux en ligne de Vélib' Métropole.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construction des images
+        run: docker compose build
+
+      - name: Démarrage de la stack
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/api/v2/monitor/health > /dev/null; then echo "Airflow prêt"; break; fi
+            sleep 5
+          done
+          curl -sf http://localhost:8080/api/v2/monitor/health
+          docker compose ps
+
+      - name: Collecte puis transformation, déclenchées comme depuis l'interface
+        run: |
+          run_dag() {
+            dag=$1; run_id="ci_${dag}_$(date +%s)"
+            docker compose exec -T airflow-scheduler airflow dags trigger "$dag" --run-id "$run_id" > /dev/null
+            for i in $(seq 1 72); do
+              state=$(docker compose exec -T airflow-scheduler airflow dags list-runs "$dag" -o json 2>/dev/null \
+                | python3 -c "import json, sys; runs = json.load(sys.stdin); print(next((r['state'] for r in runs if r['run_id'] == sys.argv[1]), 'absent'))" "$run_id")
+              echo "$dag ($run_id) : $state"
+              [ "$state" = "success" ] && return 0
+              [ "$state" = "failed" ] && return 1
+              sleep 5
+            done
+            return 1
+          }
+          run_dag velib_collect
+          sleep 65
+          run_dag velib_collect
+          run_dag velib_transform
+
+      - name: Contrôle des tables produites
+        run: |
+          q() { docker compose exec -T postgres psql -U velib -d velib -tAc "$1"; }
+          stations=$(q "select count(*) from marts.dim_stations")
+          rows=$(q "select count(*) from marts.fct_station_status")
+          snapshots=$(q "select count(distinct feed_updated_at) from marts.fct_station_status")
+          echo "stations : $stations ; états : $rows ; flux : $snapshots"
+          test "$stations" -gt 1000
+          test "$snapshots" -ge 2
+          docker compose exec -T postgres psql -U velib -d velib -c "select * from monitoring.dq_status_hourly order by hour_start"
+
+      - name: Tableau de bord joignable
+        run: |
+          for i in $(seq 1 20); do curl -sf http://localhost:8501/_stcore/health && break; sleep 3; done
+          curl -sf http://localhost:8501/_stcore/health
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 150
+          docker compose exec -T airflow-scheduler bash -c 'find /opt/airflow/logs -name "*.log" -newer /opt/airflow/dags -type f | tail -5 | xargs -r tail -n 60' || true
+
+      - name: Arrêt
+        if: always()
+        run: docker compose down -v

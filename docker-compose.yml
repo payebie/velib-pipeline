@@ -1,0 +1,135 @@
+# Pipeline Vélib' : PostgreSQL (métadonnées Airflow + entrepôt), Airflow 3 (LocalExecutor) et tableau de bord.
+# Démarrage : docker compose up -d --build   |   Airflow : http://localhost:8080 (airflow / airflow)
+# Tableau de bord : http://localhost:8501     |   Entrepôt : localhost:5433, base velib (velib / velib)
+# Configuration locale de démonstration : mots de passe par défaut, ports ouverts sur la machine seulement.
+
+x-velib-db: &velib-db
+  VELIB_DB_HOST: postgres
+  VELIB_DB_PORT: "5432"
+  VELIB_DB_NAME: velib
+  VELIB_DB_USER: velib
+  VELIB_DB_PASSWORD: velib
+
+x-airflow-common: &airflow-common
+  build: .
+  image: velib-pipeline-airflow:latest
+  environment: &airflow-common-env
+    <<: *velib-db
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__FERNET_KEY: ${FERNET_KEY:-}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: ${DAGS_PAUSED_AT_CREATION:-false}
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Paris
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:-velib-local-jwt-secret}
+    AIRFLOW__API_AUTH__JWT_ISSUER: airflow
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    VELIB_GBFS_ROOT: ${VELIB_GBFS_ROOT:-https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole}
+    VELIB_RAW_RETENTION_DAYS: ${VELIB_RAW_RETENTION_DAYS:-7}
+    VELIB_DBT_DIR: /opt/velib/dbt
+    VELIB_DBT_BIN: /opt/airflow/dbt-venv/bin/dbt
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./dbt:/opt/velib/dbt
+    - airflow-logs:/opt/airflow/logs
+  depends_on: &airflow-common-depends-on
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+      TZ: UTC
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-warehouse.sql:/docker-entrypoint-initdb.d/10-warehouse.sql:ro
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      # Contrôle en TCP : pendant l'initialisation, le serveur n'écoute que sur son socket local.
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "airflow", "-d", "airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  airflow-init:
+    <<: *airflow-common
+    # L'entrypoint de l'image migre la base d'Airflow et crée l'utilisateur avant la commande.
+    command: ["bash", "-c", "airflow version && python -m velib init-db"]
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_USER:-airflow}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD:-airflow}
+    restart: "no"
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  dashboard:
+    build: ./dashboard
+    image: velib-pipeline-dashboard:latest
+    environment:
+      <<: *velib-db
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  airflow-logs:

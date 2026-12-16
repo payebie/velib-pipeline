@@ -81,3 +81,18 @@ jobs:
           test "$(q "select capacity from marts.fct_station_status where station_id = 100000002 and feed_updated_at = '2026-12-14 08:05+00'")" = 32
           test "$(q 'select count(*) from marts.dim_stations where not is_active')" = 1
           echo "résultats conformes"
+
+  dags:
+    name: Intégrité des DAG Airflow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Airflow 3.4.1 avec ses contraintes de versions
+        run: >
+          pip install "apache-airflow==3.4.1" -e . pytest
+          --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt"
+      - run: pytest -v tests/test_dags.py

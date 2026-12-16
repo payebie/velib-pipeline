@@ -1,6 +1,7 @@
 {{
     config(
         materialized='incremental',
+        full_refresh=false,
         incremental_strategy='delete+insert',
         unique_key=['station_id', 'feed_updated_at'],
         indexes=[
