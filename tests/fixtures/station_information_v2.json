@@ -1,0 +1,52 @@
+{
+ "lastUpdatedOther": 1797235200,
+ "ttl": 3600,
+ "data": {
+  "stations": [
+   {
+    "station_id": 100000001,
+    "name": "Station essai A",
+    "lat": 48.8601,
+    "lon": 2.3412,
+    "capacity": 20,
+    "stationCode": "1001",
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 100000002,
+    "name": "Station essai B",
+    "lat": 48.8623,
+    "lon": 2.339,
+    "capacity": 32,
+    "stationCode": "1002",
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 100000003,
+    "name": "Station essai C",
+    "lat": 48.8701,
+    "lon": 2.345,
+    "capacity": 25,
+    "stationCode": "2001",
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 100000004,
+    "name": "Station essai D (déplacée)",
+    "lat": 48.8655,
+    "lon": 2.36,
+    "capacity": 12,
+    "stationCode": "3001",
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   }
+  ]
+ }
+}
