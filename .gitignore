@@ -11,3 +11,6 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 dbt/.user.yml
+
+# Sauvegardes de la base (pg_dump)
+*.dump
