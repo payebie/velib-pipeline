@@ -102,6 +102,7 @@ Chaque flux est stocké tel quel en JSONB dans `raw.gbfs_snapshots`, une ligne p
 | marts | `mart_network_hourly` | Vue du réseau heure par heure |
 | marts | `mart_station_daily_profile` | Journée type par station, jours ouvrés et week-end séparés |
 | monitoring | `dq_status_hourly` | Complétude de la collecte et anomalies du flux, heure par heure |
+| monitoring | `dq_information_publications` | Chaque version du flux des caractéristiques, avec ses attributs manquants |
 
 Quelques choix :
 
@@ -114,9 +115,12 @@ Quelques choix :
 - **Incrémental avec recouvrement.** Chaque exécution relit les 15 dernières minutes déjà traitées ;
   les doublons sont remplacés grâce à la clé unique (`delete+insert`). Un chargement concurrent ne
   peut pas passer entre deux exécutions.
-- **Historique protégé.** Les modèles qui accumulent l'historique ignorent `--full-refresh`
-  (`full_refresh=false`) : la couche raw n'est gardée que quelques jours, une reconstruction
-  complète effacerait le passé.
+- **Omission n'est pas modification.** Un attribut absent d'une publication garde sa dernière
+  valeur connue dans l'historique ; l'omission est mesurée dans `dq_information_publications`.
+- **Historique protégé.** Les modèles qui accumulent l'historique ignorent `--full-refresh` : la
+  couche raw n'est gardée que quelques jours, une reconstruction complète effacerait le passé.
+  Elle reste possible sur demande explicite, tant que la couche raw couvre toute la période :
+  `dbt build --full-refresh --vars '{allow_full_refresh: true}'`.
 - **Sans paquet externe.** Les tests génériques (`non_negative`, `unique_combination_of_columns`,
   `expression_is_true`) sont écrits dans `dbt/macros`, pour un projet sans `dbt deps`.
 
@@ -131,7 +135,54 @@ Quelques choix :
 | Mécaniques + électriques = total des vélos | Test dbt | Avertissement |
 | Stations présentes dans l'état mais jamais publiées | Test dbt | Avertissement |
 | Vélos + bornettes supérieurs à la capacité (> 5 % des états d'une heure) | Test dbt | Avertissement |
-| Complétude de la collecte, signaux figés, anomalies par heure | `monitoring.dq_status_hourly` | Suivi dans le temps |
+| Attribut manquant dans une publication des dernières 24 h | Test dbt | Avertissement |
+| Complétude de la collecte, signaux figés (plus de 2 h), anomalies par heure | `monitoring.dq_status_hourly` | Suivi dans le temps |
+| Attributs manquants par publication | `monitoring.dq_information_publications` | Suivi dans le temps |
+
+## Résultats mesurés
+
+Première collecte en continu sur un poste Windows avec Docker Desktop, du mercredi 16 décembre 2026
+à 5 h 57 au jeudi 17 décembre à 20 h 09 (heure de Paris), soit 38,2 heures.
+
+| Mesure | Résultat |
+|---|---|
+| Collectes de l'état des stations | 460, aucune manquée : 12 par heure pleine, jamais plus de 7 minutes d'écart |
+| États de station transformés | 701 500 (1 525 stations, dont environ 1 500 en service) |
+| Taille de la base au bout de 38 h | 271 Mo, dont 30 Mo de flux bruts compressés |
+
+![Vélos disponibles et stations vides sur 38 heures](docs/reseau-38h.png)
+
+Ce que montrent les données :
+
+- **Le réseau se vide aux heures de pointe.** Les stations comptent jusqu'à 20 463 vélos à 6 h et
+  descendent à 17 052 à 18 h 45 : environ 3 400 vélos de moins à quai au retour du travail.
+- **Les vélos électriques partent en premier.** Leur part parmi les vélos disponibles passe de
+  39,7 % la nuit à 34,6 % au creux du soir.
+- **Les stations vides culminent en fin de matinée.** De 25 stations vides à 21 h 45 à 173 le jeudi
+  à 12 h 25, soit plus de 11 % des stations en service. Sur la période, 745 stations n'ont jamais
+  été vides ; une seule l'a été plus de la moitié du temps.
+
+Ce que les données réelles ont appris au pipeline (corrigé, et couvert par les jeux d'essai) :
+
+- **Publication incomplète.** Le 17 décembre à 17 h 39 et à 18 h 39, le flux des caractéristiques
+  a été publié sans `stationCode` pour les 1 525 stations, puis corrigé cinq minutes plus tard.
+  Sans précaution, l'historique aurait créé 6 100 fausses versions de stations. Un attribut absent
+  garde désormais sa dernière valeur connue, et l'omission est mesurée.
+- **Même contenu, autre ordre.** Environ une fois par heure, les stations sont republiées dans un
+  autre ordre : 30 copies stockées au lieu de 6 versions. L'empreinte du contenu ne dépend plus de
+  l'ordre.
+- **Seuil calibré sur la donnée.** Les stations se signalent environ une fois par heure (âge médian
+  du dernier signal : 33 minutes). Avec un seuil de 60 minutes, 4,9 % des états étaient marqués
+  « signal figé », la plupart à tort ; à 120 minutes, il en reste 1,37 %, concentrés sur 29 stations, dont 18
+  muettes pendant toute la période.
+
+![Âge du dernier signal des stations installées](docs/age-dernier-signal.png)
+
+- **Capacité publiée incohérente.** 1,09 % des états annoncent plus de vélos et de bornettes libres
+  que la capacité publiée. Ils concernent 28 stations, dont 8 en dépassement à chaque relevé :
+  pour celles-là, la capacité publiée ne semble pas à jour.
+
+Les graphiques sont produits par `scripts/figures.py` à partir de l'entrepôt.
 
 ## Tests et intégration continue
 
@@ -143,7 +194,8 @@ Quelques choix :
 
 Les jeux d'essai (`tests/fixtures`) reprennent le format du flux Vélib' avec des stations fictives
 qui couvrent les cas limites : station hors service, vide, pleine, capacité dépassée, station
-inconnue, station agrandie, déplacée puis retirée.
+inconnue, station agrandie, déplacée puis retirée, publication sans code de station et stations
+republiées dans un autre ordre (deux cas rencontrés sur le flux réel).
 
 ## Développement sans Docker
 
@@ -159,12 +211,13 @@ pytest                                                # tests (ceux qui demanden
 ## Limites
 
 - Le flux ne donne que l'état présent : pas d'historique avant la mise en route, et une collecte
-  manquée ne se rattrape pas. Les analyses par journée type demandent plusieurs jours de collecte.
+  manquée ne se rattrape pas. Les résultats ci-dessus portent sur 38 heures, un mercredi et un
+  jeudi : ils ne disent rien du week-end ni des variations d'une semaine à l'autre.
 - Une station publiée pour la première fois après des états déjà transformés reste marquée
   inconnue sur ces états passés (les modèles incrémentaux ne les relisent pas).
 - Toutes les briques tournent sur une seule machine (LocalExecutor, une instance PostgreSQL) : le
-  volume reste modeste (environ 1 500 stations dans le flux, 288 flux d’état par jour), un entrepôt en colonnes et un
-  exécuteur distribué ne se justifieraient qu'à plus grande échelle.
+  volume reste modeste (1 525 stations, 288 collectes par jour, environ 170 Mo par jour en base),
+  un entrepôt en colonnes et un exécuteur distribué ne se justifieraient qu'à plus grande échelle.
 - Pas d'alerte envoyée en cas d'échec : les échecs sont visibles dans Airflow et dans
   `monitoring.dq_status_hourly`.
 
