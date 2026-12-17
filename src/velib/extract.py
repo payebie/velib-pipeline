@@ -56,12 +56,17 @@ def _feed_timestamp(payload: dict) -> datetime:
 
 
 def content_hash(payload: dict) -> str:
-    """Empreinte du contenu des stations, indépendante de l'horodatage du flux.
+    """Empreinte du contenu des stations, indépendante de l'horodatage du flux et de l'ordre des stations.
 
-    Le flux des caractéristiques est republié chaque minute avec un nouvel horodatage même
-    quand rien ne change : l'empreinte permet de ne stocker que les versions réellement nouvelles.
+    Le flux des caractéristiques est republié chaque minute avec un nouvel horodatage même quand
+    rien ne change, et environ une fois par heure avec les mêmes stations dans un autre ordre.
+    L'empreinte permet de ne stocker que les versions dont le contenu a réellement changé.
     """
-    canonical = json.dumps(payload.get("data", {}), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    data = dict(payload.get("data") or {})
+    stations = data.get("stations")
+    if isinstance(stations, list):
+        data["stations"] = sorted(stations, key=lambda s: str(s.get("station_id", "")) if isinstance(s, dict) else "")
+    canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 

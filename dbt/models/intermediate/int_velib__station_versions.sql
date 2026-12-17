@@ -4,19 +4,52 @@
 -- reconstruit à partir de toutes les versions du flux conservées dans la couche raw.
 --
 -- Une nouvelle version commence quand un attribut change (nom, code, position, capacité),
--- ou quand une station réapparaît après avoir été retirée du flux. Une version se termine à la
+-- ou quand une station réapparaît après avoir été retirée du flux. Un attribut absent d'une
+-- publication ne compte pas comme un changement. Une version se termine à la
 -- publication suivante qui la modifie ou qui ne contient plus la station.
 --
 -- Pourquoi un modèle plutôt qu'un snapshot dbt : le flux brut est conservé en entier, donc
 -- l'historique peut être recalculé à tout moment, et les dates de validité sont celles de la
 -- publication du flux, pas celles de l'exécution de dbt.
 
-with published as (
+with grouped as (
+
+    -- Un attribut absent d'une publication garde sa dernière valeur connue : une omission
+    -- passagère du flux n'est pas une modification de la station. Constaté le 17 décembre 2026,
+    -- deux publications sans stationCode pour toutes les stations, corrigées 5 minutes plus tard.
+    -- (Chaque compteur avance à chaque valeur non nulle : il délimite les groupes à recopier.)
+    select
+        *,
+        count(station_code) over w  as station_code_grp,
+        count(station_name) over w  as station_name_grp,
+        count(latitude) over w      as latitude_grp,
+        count(longitude) over w     as longitude_grp,
+        count(capacity) over w      as capacity_grp
+    from {{ ref('stg_velib__station_information') }}
+    window w as (partition by station_id order by feed_updated_at)
+
+),
+
+filled as (
+
+    select
+        station_id,
+        feed_updated_at,
+        first_value(station_code) over (partition by station_id, station_code_grp order by feed_updated_at) as station_code,
+        first_value(station_name) over (partition by station_id, station_name_grp order by feed_updated_at) as station_name,
+        first_value(latitude) over (partition by station_id, latitude_grp order by feed_updated_at)         as latitude,
+        first_value(longitude) over (partition by station_id, longitude_grp order by feed_updated_at)       as longitude,
+        first_value(capacity) over (partition by station_id, capacity_grp order by feed_updated_at)         as capacity
+    from grouped
+
+),
+
+published as (
 
     select
         *,
         md5(concat_ws('|', station_code, station_name, latitude, longitude, capacity)) as attributes_hash
-    from {{ ref('stg_velib__station_information') }}
+    from filled
 
 ),
 

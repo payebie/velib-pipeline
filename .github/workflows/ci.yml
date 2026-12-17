@@ -64,9 +64,10 @@ jobs:
       - name: dbt build (construction complète)
         working-directory: dbt
         run: dbt build
-      - name: Second chargement (nouvelle version des stations, flux de 08:05)
+      - name: Second chargement (nouvelle version des stations, publication incomplète, flux de 08:05)
         run: |
           python -m velib load-file station_information tests/fixtures/station_information_v2.json
+          python -m velib load-file station_information tests/fixtures/station_information_v3.json
           python -m velib load-file station_status tests/fixtures/station_status_3.json
       - name: dbt build (incrémental)
         working-directory: dbt
@@ -80,6 +81,8 @@ jobs:
           test "$(q 'select count(*) from intermediate.int_velib__station_versions')" = 7
           test "$(q "select capacity from marts.fct_station_status where station_id = 100000002 and feed_updated_at = '2026-12-14 08:05+00'")" = 32
           test "$(q 'select count(*) from marts.dim_stations where not is_active')" = 1
+          # La publication sans stationCode est mesurée, sans créer de version.
+          test "$(q 'select max(missing_station_code) from monitoring.dq_information_publications')" = 4
           echo "résultats conformes"
 
   dags:

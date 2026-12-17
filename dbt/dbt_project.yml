@@ -11,12 +11,18 @@ clean-targets: ["target", "logs"]
 vars:
   # Fuseau des agrégats horaires et des profils de journée.
   local_timezone: "Europe/Paris"
-  # Un signal de station plus ancien que ce délai est considéré comme figé.
-  stale_after_minutes: 60
+  # Un signal de station plus ancien que ce délai est considéré comme figé. Les stations se
+  # signalent environ une fois par heure (âge médian du dernier signal : 33 minutes, 95e centile :
+  # 60 minutes, mesuré sur 38 heures) : un seuil de 60 minutes signalait à tort 5 % des états.
+  stale_after_minutes: 120
   # Recouvrement relu à chaque exécution incrémentale, pour ne rien manquer d'un chargement concurrent.
   incremental_lookback_minutes: 15
-  # Flux d'état attendus par heure (collecte toutes les 5 minutes).
+  # Collectes attendues par heure (toutes les 5 minutes).
   expected_snapshots_per_hour: 12
+  # Les modèles qui accumulent l'historique ignorent --full-refresh, sauf demande explicite :
+  # dbt build --full-refresh --vars '{allow_full_refresh: true}' (uniquement si la couche raw
+  # contient encore toute la période à reconstruire).
+  allow_full_refresh: false
 
 models:
   velib:

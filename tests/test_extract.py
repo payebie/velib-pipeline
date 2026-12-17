@@ -66,6 +66,14 @@ def test_content_hash_ignores_feed_timestamp(fixture_bytes):
     assert content_hash(payload) != content_hash(changed)
 
 
+def test_content_hash_ignores_station_order(fixture_bytes):
+    # Constaté sur le flux réel : environ une fois par heure, mêmes stations dans un autre ordre.
+    payload = json.loads(fixture_bytes("station_information.json"))
+    shuffled = json.loads(json.dumps(payload))
+    shuffled["data"]["stations"].reverse()
+    assert content_hash(payload) == content_hash(shuffled)
+
+
 def test_unknown_feed_is_refused():
     with pytest.raises(ValueError):
         parse_feed("free_bike_status", b"{}", "file://x")

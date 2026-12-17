@@ -6,5 +6,13 @@ models:
     columns:
       - name: hour_start
         data_tests: [unique, not_null]
+      - name: collection_runs
+        description: "Collectes chargées dans l'heure (heure de chargement)."
       - name: collection_completeness
-        description: "Flux reçus rapportés aux 12 attendus par heure (collecte toutes les 5 minutes)."
+        description: "Collectes chargées rapportées aux 12 attendues par heure (collecte toutes les 5 minutes)."
+
+  - name: dq_information_publications
+    description: "Chaque version publiée du flux des caractéristiques, avec ses attributs manquants."
+    columns:
+      - name: published_at
+        data_tests: [unique, not_null]

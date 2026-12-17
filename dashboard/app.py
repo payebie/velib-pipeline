@@ -127,7 +127,7 @@ st.dataframe(empty, hide_index=True, width="stretch")
 st.subheader("Qualité des données")
 dq = query(
     """
-    select hour_start at time zone 'Europe/Paris' as heure, snapshots_received as flux_recus,
+    select hour_start at time zone 'Europe/Paris' as heure, collection_runs as collectes,
            collection_completeness as completude, unknown_station_rows as etats_station_inconnue,
            exceeds_capacity_rows as etats_capacite_depassee, stale_installed_rows as etats_signal_fige
     from monitoring.dq_status_hourly order by hour_start desc limit 48

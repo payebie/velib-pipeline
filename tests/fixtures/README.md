@@ -7,3 +7,5 @@ Jeux d'essai au format du flux Vélib' (GBFS 1.0, horodatage lastUpdatedOther). 
 
 station_status_1, 2 et 3 sont publiés à 07:00, 07:05 et 08:05 UTC le 14 décembre 2026.
 station_information_v2.json : capacité de B portée à 32, D renommée et déplacée, E supprimée.
+station_information_v3.json : contenu de v2 publié à 08:01:40, stations dans l'ordre inverse et sans
+stationCode (omission passagère constatée sur le flux réel) : ne doit créer aucune version.
