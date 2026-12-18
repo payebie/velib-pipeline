@@ -38,6 +38,10 @@ models:
     monitoring:
       +schema: monitoring
       +materialized: table
+    # Vues de restitution pour les outils de BI (rapport Power BI) : heure locale, état courant.
+    reporting:
+      +schema: reporting
+      +materialized: view
 
 data_tests:
   velib:

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: rpt_stations
+    description: >
+      Une ligne par station connue : caractéristiques, état au dernier relevé (ok, empty, full,
+      closed, unknown si la station n'apparaît pas dans le dernier flux) et heure de semaine où
+      elle est le plus souvent vide. Lue par le rapport Power BI.
+    columns:
+      - name: station_id
+        data_tests: [unique, not_null]
+      - name: current_state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ok, empty, full, closed, unknown]
+
+  - name: rpt_quality_hourly
+    description: Contrôles de collecte heure par heure (monitoring.dq_status_hourly) avec l'heure locale.
+    columns:
+      - name: hour_start
+        data_tests: [unique, not_null]
+
+  - name: rpt_information_publications
+    description: Publications du flux des caractéristiques en heure locale, avec un indicateur de publication incomplète.
+    columns:
+      - name: published_at
+        data_tests: [unique, not_null]
