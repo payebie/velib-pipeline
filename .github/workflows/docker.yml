@@ -63,8 +63,12 @@ jobs:
 
       - name: Tableau de bord joignable
         run: |
-          for i in $(seq 1 20); do curl -sf http://localhost:8501/_stcore/health && break; sleep 3; done
-          curl -sf http://localhost:8501/_stcore/health
+          for i in $(seq 1 20); do curl -sf http://localhost:8501/api/health && break; sleep 3; done
+          curl -sf http://localhost:8501/api/health | grep -q '"tables_ready":true'
+          curl -sf http://localhost:8501/api/now | python3 -c "import json, sys; d = json.load(sys.stdin); assert d['ready']; print(d['current'])"
+          curl -sf http://localhost:8501/ | grep -q "Le réseau Vélib"
+          curl -sf -o /dev/null http://localhost:8501/vendor/maplibre-gl.mjs
+          curl -sf -o /dev/null http://localhost:8501/vendor/plot.umd.min.js
 
       - name: Journaux en cas d'échec
         if: failure()

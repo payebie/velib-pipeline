@@ -84,6 +84,14 @@ jobs:
           # La publication sans stationCode est mesurée, sans créer de version.
           test "$(q 'select max(missing_station_code) from monitoring.dq_information_publications')" = 4
           echo "résultats conformes"
+      - name: API du tableau de bord sur ces tables
+        env:
+          VELIB_DB_NAME: velib
+        run: |
+          python -m venv /tmp/api
+          /tmp/api/bin/pip install --require-hashes -r dashboard/requirements.txt
+          /tmp/api/bin/pip install httpx2==2.18.1 pytest
+          /tmp/api/bin/pytest -v tests/test_api.py
 
   dags:
     name: Intégrité des DAG Airflow
