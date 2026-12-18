@@ -1,0 +1,22 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Serveur","Base","Relevés réseau","Stations","Heures station","Profil station","Journée type","Qualité horaire","Publications incomplètes"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Relevés réseau'
+ref table Stations
+ref table 'Heures station'
+ref table 'Profil station'
+ref table 'Journée type'
+ref table 'Qualité horaire'
+ref table 'Publications incomplètes'
+ref table Calendrier

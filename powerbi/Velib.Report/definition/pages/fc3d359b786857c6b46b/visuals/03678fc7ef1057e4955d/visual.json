@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "03678fc7ef1057e4955d",
+  "position": {
+    "x": 24,
+    "y": 476,
+    "z": 8000,
+    "height": 220,
+    "width": 1232,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Publications incomplètes"
+                    }
+                  },
+                  "Property": "Publiée le"
+                }
+              },
+              "queryRef": "Publications incomplètes.Publiée le",
+              "nativeQueryRef": "Publiée le"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Publications incomplètes"
+                    }
+                  },
+                  "Property": "Stations publiées"
+                }
+              },
+              "queryRef": "Publications incomplètes.Stations publiées",
+              "nativeQueryRef": "Stations publiées"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Publications incomplètes"
+                    }
+                  },
+                  "Property": "Codes manquants"
+                }
+              },
+              "queryRef": "Publications incomplètes.Codes manquants",
+              "nativeQueryRef": "Codes manquants"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Publications incomplètes"
+                    }
+                  },
+                  "Property": "Noms manquants"
+                }
+              },
+              "queryRef": "Publications incomplètes.Noms manquants",
+              "nativeQueryRef": "Noms manquants"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Publications incomplètes"
+                    }
+                  },
+                  "Property": "Capacités manquantes"
+                }
+              },
+              "queryRef": "Publications incomplètes.Capacités manquantes",
+              "nativeQueryRef": "Capacités manquantes"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Publications incomplètes"
+                    }
+                  },
+                  "Property": "Positions manquantes"
+                }
+              },
+              "queryRef": "Publications incomplètes.Positions manquantes",
+              "nativeQueryRef": "Positions manquantes"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Publications incomplètes"
+                  }
+                },
+                "Property": "Publiée le"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Publications incomplètes de la liste des stations'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

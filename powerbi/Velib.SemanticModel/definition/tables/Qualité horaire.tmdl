@@ -1,0 +1,97 @@
+/// Contrôles de collecte heure par heure (reporting.rpt_quality_hourly).
+table 'Qualité horaire'
+	lineageTag: 732dd0b2-665e-56c8-b633-af4947272aab
+
+	measure 'Collectes réalisées' = SUM('Qualité horaire'[Collectes])
+		formatString: #,0
+		displayFolder: Qualité
+		lineageTag: 0c383887-c253-55e6-af5c-9f5520ea26a3
+
+	measure 'Collectes attendues' = SUM('Qualité horaire'[Collectes prévues])
+		formatString: #,0
+		displayFolder: Qualité
+		lineageTag: a6587515-f9c4-5aa1-ac5e-9f8430c2d2b4
+
+	/// Collectes réalisées sur collectes prévues, hors première et dernière heure (incomplètes par construction).
+	measure 'Complétude de la collecte' =
+			VAR premiere = CALCULATE(MIN('Qualité horaire'[Heure]), REMOVEFILTERS('Qualité horaire'), REMOVEFILTERS(Calendrier))
+			VAR derniere = CALCULATE(MAX('Qualité horaire'[Heure]), REMOVEFILTERS('Qualité horaire'), REMOVEFILTERS(Calendrier))
+			VAR heures =
+			    FILTER('Qualité horaire', 'Qualité horaire'[Heure] > premiere && 'Qualité horaire'[Heure] < derniere)
+			RETURN
+			    DIVIDE(
+			        SUMX(heures, IF('Qualité horaire'[Collectes] < 'Qualité horaire'[Collectes prévues], 'Qualité horaire'[Collectes], 'Qualité horaire'[Collectes prévues])),
+			        SUMX(heures, 'Qualité horaire'[Collectes prévues])
+			    )
+		formatString: 0.0 %
+		displayFolder: Qualité
+		lineageTag: 83c2f9fc-2bc9-5339-8d73-49a0296e2077
+
+	column Heure
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 007e8c5c-fd98-5ecc-8d1d-f4a2525412c2
+		summarizeBy: none
+		sourceColumn: hour_start_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jour
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 1989b29d-b0cc-50ad-8a31-09f403a92d8d
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation SummarizationSetBy = Automatic
+
+	column Collectes
+		dataType: int64
+		isHidden
+		lineageTag: 5720b0bb-0a62-5e2d-91b8-d0c45f70f0d8
+		summarizeBy: none
+		sourceColumn: collection_runs
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Collectes prévues'
+		dataType: int64
+		isHidden
+		lineageTag: 1a2821c1-0db6-5c37-b238-b719fa934873
+		summarizeBy: none
+		sourceColumn: collection_runs_expected
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'États muets'
+		dataType: int64
+		isHidden
+		lineageTag: 68559e0a-14d4-5930-92a6-f88c4999d1f5
+		summarizeBy: none
+		sourceColumn: stale_installed_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'États au-delà de la capacité'
+		dataType: int64
+		isHidden
+		lineageTag: 2e5c7cdc-2782-5029-9708-9dcd25319429
+		summarizeBy: none
+		sourceColumn: exceeds_capacity_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Qualité horaire' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="reporting", Item="rpt_quality_hourly"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"hour_start_local", "collection_runs", "collection_runs_expected", "stale_installed_rows", "exceeds_capacity_rows"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"hour_start_local", type datetime}, {"collection_runs", Int64.Type}, {"collection_runs_expected", Int64.Type}, {"stale_installed_rows", Int64.Type}, {"exceeds_capacity_rows", Int64.Type}}),
+				    Jour = Table.AddColumn(Types, "jour", each DateTime.Date([hour_start_local]), type date)
+				in
+				    Jour
+
+	annotation PBI_ResultType = Table

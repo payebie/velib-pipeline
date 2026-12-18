@@ -1,0 +1,77 @@
+/// Publications de la liste des stations avec au moins un attribut manquant (reporting.rpt_information_publications).
+table 'Publications incomplètes'
+	lineageTag: a5a6a09e-2ff9-5a25-a447-5e6f1c0406b7
+
+	measure 'Nombre de publications incomplètes' = COUNTROWS('Publications incomplètes') + 0
+		formatString: #,0
+		displayFolder: Qualité
+		lineageTag: 62adcc5f-564a-57e2-a6c3-3de449f31d06
+
+	column 'Publiée le'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: d6ba51e1-1c5b-53a0-a741-d0e6b7a05e3b
+		summarizeBy: none
+		sourceColumn: published_at_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stations publiées'
+		dataType: int64
+		formatString: #,0
+		lineageTag: ed3036e2-07e5-56fe-93ce-0d1854498e74
+		summarizeBy: none
+		sourceColumn: stations
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Codes manquants'
+		dataType: int64
+		formatString: #,0
+		lineageTag: dc343a29-59b9-5fc2-bca8-8056c37166d3
+		summarizeBy: none
+		sourceColumn: missing_station_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Noms manquants'
+		dataType: int64
+		formatString: #,0
+		lineageTag: e670d773-5890-5df4-89d0-b9456c3a8621
+		summarizeBy: none
+		sourceColumn: missing_station_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Capacités manquantes'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 49b5ab29-a1b6-59a3-8914-3ddfd679f489
+		summarizeBy: none
+		sourceColumn: missing_capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Positions manquantes'
+		dataType: int64
+		formatString: #,0
+		lineageTag: d5abe686-cf39-584a-8240-b8736bbfd221
+		summarizeBy: none
+		sourceColumn: missing_coordinates
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Publications incomplètes' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="reporting", Item="rpt_information_publications"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"published_at_local", "stations", "missing_station_code", "missing_station_name", "missing_capacity", "missing_coordinates", "is_incomplete"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"published_at_local", type datetime}, {"stations", Int64.Type}, {"missing_station_code", Int64.Type}, {"missing_station_name", Int64.Type}, {"missing_capacity", Int64.Type}, {"missing_coordinates", Int64.Type}, {"is_incomplete", type logical}}),
+				    Incompletes = Table.SelectRows(Types, each [is_incomplete]),
+				    Sans = Table.RemoveColumns(Incompletes, {"is_incomplete"})
+				in
+				    Sans
+
+	annotation PBI_ResultType = Table

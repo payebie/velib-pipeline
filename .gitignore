@@ -18,3 +18,7 @@ dbt/.user.yml
 # Tableau de bord : dépendances npm et fichiers copiés par vendor.mjs (reconstruits par le Dockerfile)
 dashboard/node_modules/
 dashboard/static/vendor/
+
+# Power BI : données importées et réglages locaux, recréés à l'ouverture du projet
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf

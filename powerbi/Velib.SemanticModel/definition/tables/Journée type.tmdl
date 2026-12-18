@@ -1,0 +1,120 @@
+/// Réseau moyen à chaque heure de la journée, jours ouvrés et week-end séparés (marts.mart_network_hour_of_day).
+table 'Journée type'
+	lineageTag: bd0f0ef5-3a18-51e8-b91a-2292761b3cc2
+
+	measure 'Stations vides en semaine' = CALCULATE(AVERAGE('Journée type'[Stations vides moyennes]), 'Journée type'[Type de jour] = "Semaine")
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: 3b72a5c7-7d1e-5086-abce-58f92333dac8
+
+	measure 'Stations vides le week-end' = CALCULATE(AVERAGE('Journée type'[Stations vides moyennes]), 'Journée type'[Type de jour] = "Week-end")
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: b0b17a8c-d1ca-5571-896b-714266fa60f3
+
+	measure 'Vélos à quai en semaine' = CALCULATE(AVERAGE('Journée type'[Vélos moyens]), 'Journée type'[Type de jour] = "Semaine")
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: 2942e648-6a04-5a6b-83d1-7522219f59bf
+
+	measure 'Vélos à quai le week-end' = CALCULATE(AVERAGE('Journée type'[Vélos moyens]), 'Journée type'[Type de jour] = "Week-end")
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: 38b13319-8f61-5094-bca8-175aac88e656
+
+	measure 'Jours de semaine observés' = CALCULATE(MAX('Journée type'[Jours observés]), 'Journée type'[Type de jour] = "Semaine") + 0
+		formatString: 0
+		displayFolder: Journée type
+		lineageTag: fd165ce5-24b2-5630-8737-3fb43a7af621
+
+	measure 'Jours de week-end observés' = CALCULATE(MAX('Journée type'[Jours observés]), 'Journée type'[Type de jour] = "Week-end") + 0
+		formatString: 0
+		displayFolder: Journée type
+		lineageTag: 4bd7d562-b810-5fa8-9ba7-de688447d11c
+
+	/// Heure des jours de semaine où les stations vides sont les plus nombreuses.
+	measure 'Heure la plus tendue en semaine' =
+			VAR semaine = FILTER('Journée type', 'Journée type'[Type de jour] = "Semaine")
+			VAR pire = TOPN(1, semaine, 'Journée type'[Stations vides moyennes], DESC)
+			RETURN
+			    IF(NOT ISEMPTY(semaine), MAXX(pire, 'Journée type'[Heure de la journée]) & " h")
+		displayFolder: Journée type
+		lineageTag: ca5a8b30-437f-5424-9d0a-d23f0a5a0d27
+
+	measure 'Stations vides à l''heure la plus tendue' =
+			VAR semaine = FILTER('Journée type', 'Journée type'[Type de jour] = "Semaine")
+			RETURN
+			    MAXX(semaine, 'Journée type'[Stations vides moyennes])
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: 0a88ea5b-8b66-55c3-81ee-e94fbb71cad2
+
+	column 'Type de jour'
+		dataType: string
+		lineageTag: 8b421a89-a1ff-5fc7-920d-c82187206d76
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Heure de la journée'
+		dataType: int64
+		formatString: 0
+		lineageTag: aae3ee0d-163c-560d-bb18-84d63a92bdce
+		summarizeBy: none
+		sourceColumn: local_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Jours observés'
+		dataType: int64
+		isHidden
+		lineageTag: be0f7bf6-8925-5820-abe7-18822fe5735d
+		summarizeBy: none
+		sourceColumn: days_observed
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vélos moyens'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 1a5d6ad4-9f6d-586d-b22c-779c4ee3e062
+		summarizeBy: none
+		sourceColumn: avg_bikes_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stations vides moyennes'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: caf52e5a-ef03-522d-b552-1606558b9f59
+		summarizeBy: none
+		sourceColumn: avg_stations_empty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stations pleines moyennes'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 1d1a0cf2-9c2e-50f6-855a-1e504f86086c
+		summarizeBy: none
+		sourceColumn: avg_stations_full
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Journée type' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="marts", Item="mart_network_hour_of_day"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"is_weekend", "local_hour", "days_observed", "avg_bikes_available", "avg_stations_empty", "avg_stations_full"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"is_weekend", type logical}, {"local_hour", Int64.Type}, {"days_observed", Int64.Type}, {"avg_bikes_available", type number}, {"avg_stations_empty", type number}, {"avg_stations_full", type number}}),
+				    TypeJour = Table.TransformColumns(Types, {{"is_weekend", each if _ then "Week-end" else "Semaine", type text}})
+				in
+				    TypeJour
+
+	annotation PBI_ResultType = Table

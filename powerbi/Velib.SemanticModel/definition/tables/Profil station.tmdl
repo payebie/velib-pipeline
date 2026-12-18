@@ -1,0 +1,79 @@
+/// Journée type de chaque station (marts.mart_station_daily_profile).
+table 'Profil station'
+	lineageTag: fbe1fcd1-10ba-5aff-8631-a065bf0ad35e
+
+	/// Part des relevés de semaine où la station était vide à cette heure (moyenne des stations du contexte).
+	measure 'Part vide en semaine' = CALCULATE(AVERAGE('Profil station'[Part vide]), 'Profil station'[Type de jour] = "Semaine")
+		formatString: 0 %
+		displayFolder: Stations
+		lineageTag: b846c196-9f12-5077-bca9-092d5b11c5bd
+
+	column 'Identifiant station'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4862c7dd-0ea0-5a7c-860a-9ad3e17abd75
+		summarizeBy: none
+		sourceColumn: station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Type de jour'
+		dataType: string
+		lineageTag: 97859341-2eeb-5e7b-be40-7bb6d668c7f5
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Heure de la journée'
+		dataType: int64
+		formatString: 0
+		lineageTag: 871ae4af-e246-5974-be51-c7544b7a5987
+		summarizeBy: none
+		sourceColumn: local_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Jours observés'
+		dataType: int64
+		isHidden
+		lineageTag: 61697643-bb02-5d8c-b280-482c2512ac98
+		summarizeBy: none
+		sourceColumn: days_observed
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Part vide'
+		dataType: double
+		isHidden
+		formatString: 0.0 %
+		lineageTag: 56ec2ec0-8c65-5f88-9482-106b8b9a9adb
+		summarizeBy: none
+		sourceColumn: share_empty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vélos moyens'
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 4f7223d5-fcd1-59f7-84c9-b62891bd986f
+		summarizeBy: none
+		sourceColumn: avg_bikes_available
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Profil station' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="marts", Item="mart_station_daily_profile"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"station_id", "is_weekend", "local_hour", "days_observed", "share_empty", "avg_bikes_available"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"station_id", Int64.Type}, {"is_weekend", type logical}, {"local_hour", Int64.Type}, {"days_observed", Int64.Type}, {"share_empty", type number}, {"avg_bikes_available", type number}}),
+				    TypeJour = Table.TransformColumns(Types, {{"is_weekend", each if _ then "Week-end" else "Semaine", type text}})
+				in
+				    TypeJour
+
+	annotation PBI_ResultType = Table

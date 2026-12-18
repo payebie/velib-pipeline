@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "f921a8002fd75afe8538",
+  "position": {
+    "x": 24,
+    "y": 52,
+    "z": 1000,
+    "height": 30,
+    "width": 900,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Stations classées une fois en service au moins 36 relevés (trois heures). Cliquez une ligne pour filtrer les graphiques.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#5b6762"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,141 @@
+/// Disponibilité par station et par heure (marts.fct_station_hourly).
+table 'Heures station'
+	lineageTag: 0d96bcce-dc26-52bf-a90d-6f92fa5f7958
+
+	measure 'Relevés en service' = SUM('Heures station'[Relevés en service (heure)])
+		formatString: #,0
+		isHidden
+		displayFolder: Stations
+		lineageTag: 0f6c0628-5940-5601-856c-1a21846c92d4
+
+	/// Part des relevés en service où la station était vide. Vide sous 36 relevés (trois heures).
+	measure 'Part du temps vide' =
+			VAR releves = [Relevés en service]
+			RETURN
+			    IF(
+			        releves >= 36,
+			        DIVIDE(
+			            SUMX('Heures station', 'Heures station'[Part vide] * 'Heures station'[Relevés en service (heure)]),
+			            releves
+			        )
+			    )
+		formatString: 0 %
+		displayFolder: Stations
+		lineageTag: 9c58b75b-d780-5409-af03-fcc3f3028d56
+
+	measure 'Part du temps pleine' =
+			VAR releves = [Relevés en service]
+			RETURN
+			    IF(
+			        releves >= 36,
+			        DIVIDE(
+			            SUMX('Heures station', 'Heures station'[Part pleine] * 'Heures station'[Relevés en service (heure)]),
+			            releves
+			        )
+			    )
+		formatString: 0 %
+		displayFolder: Stations
+		lineageTag: 7ec18077-232d-55ed-a90a-9f49190942c0
+
+	/// Vélos à quai en moyenne, par station.
+	measure 'Vélos en moyenne' =
+			VAR releves = [Relevés en service]
+			RETURN
+			    IF(
+			        releves >= 36,
+			        DIVIDE(
+			            SUMX('Heures station', 'Heures station'[Vélos moyens] * 'Heures station'[Relevés en service (heure)]),
+			            releves
+			        )
+			    )
+		formatString: #,0.0
+		displayFolder: Stations
+		lineageTag: f174985a-bd90-52b0-a95b-7ce4fe07305f
+
+	/// Somme des moyennes horaires des stations du contexte.
+	measure 'Vélos à quai (moyenne horaire)' = SUM('Heures station'[Vélos moyens])
+		formatString: #,0
+		displayFolder: Stations
+		lineageTag: 775242f5-8676-5b80-bdcb-61aebc31b3f9
+
+	column 'Identifiant station'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07d4446e-cb55-5fb9-8591-259a03e237de
+		summarizeBy: none
+		sourceColumn: station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Heure
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 191e6138-69f4-53e3-94ae-4d9e90da6b7d
+		summarizeBy: none
+		sourceColumn: hour_start_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jour
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 89e96690-aca8-58fd-b10d-e74c4c21d420
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Relevés en service (heure)'
+		dataType: int64
+		isHidden
+		lineageTag: 4f697af9-329b-57d6-b118-49f2e4bed50c
+		summarizeBy: none
+		sourceColumn: operational_snapshot_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vélos moyens'
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 2c9eeca0-d995-5ef4-87d3-d6ee732e93b6
+		summarizeBy: none
+		sourceColumn: avg_bikes_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Part vide'
+		dataType: double
+		isHidden
+		formatString: 0.0 %
+		lineageTag: 0e204d15-3d95-5c5e-a5a0-46cf3be77a78
+		summarizeBy: none
+		sourceColumn: share_empty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Part pleine'
+		dataType: double
+		isHidden
+		formatString: 0.0 %
+		lineageTag: d9071ccc-794e-5b17-ad3b-63eadaab9609
+		summarizeBy: none
+		sourceColumn: share_full
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Heures station' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="marts", Item="fct_station_hourly"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"station_id", "hour_start_local", "operational_snapshot_count", "avg_bikes_available", "share_empty", "share_full"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"station_id", Int64.Type}, {"hour_start_local", type datetime}, {"operational_snapshot_count", Int64.Type}, {"avg_bikes_available", type number}, {"share_empty", type number}, {"share_full", type number}}),
+				    Jour = Table.AddColumn(Types, "jour", each DateTime.Date([hour_start_local]), type date)
+				in
+				    Jour
+
+	annotation PBI_ResultType = Table

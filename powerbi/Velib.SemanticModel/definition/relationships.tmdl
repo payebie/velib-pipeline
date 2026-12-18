@@ -1,0 +1,19 @@
+relationship 3a6565e2-0394-5638-bc2a-c84d73327824
+	fromColumn: 'Relevés réseau'.Jour
+	toColumn: Calendrier.Date
+
+relationship 1a20d0b4-4711-5da8-ad08-9a93d414610c
+	fromColumn: 'Heures station'.Jour
+	toColumn: Calendrier.Date
+
+relationship c448a326-3aa7-5629-8c67-dce3d5864f3b
+	fromColumn: 'Qualité horaire'.Jour
+	toColumn: Calendrier.Date
+
+relationship 72996e04-0154-54df-8fe0-5cf7a60c9807
+	fromColumn: 'Heures station'.'Identifiant station'
+	toColumn: Stations.'Identifiant station'
+
+relationship 02c5c4e5-db41-5393-b44c-149861136f09
+	fromColumn: 'Profil station'.'Identifiant station'
+	toColumn: Stations.'Identifiant station'

@@ -1,0 +1,160 @@
+/// Une ligne par station : caractéristiques et état au dernier relevé (reporting.rpt_stations).
+table Stations
+	lineageTag: e07dc87f-ac53-58ac-b91e-b62ce5af058c
+
+	/// Stations installées dont le dernier signal a plus de deux heures, au dernier relevé.
+	measure 'Stations muettes' = CALCULATE(COUNTROWS(Stations), Stations[Signal figé] = TRUE()) + 0
+		formatString: #,0
+		displayFolder: Qualité
+		lineageTag: fe72b184-0d32-5ba1-a395-0f25472586fe
+
+	measure 'Stations au-delà de leur capacité' = CALCULATE(COUNTROWS(Stations), Stations[Au-delà de la capacité] = TRUE()) + 0
+		formatString: #,0
+		displayFolder: Qualité
+		lineageTag: 026bdd51-d9e1-50dc-b302-dbeb349d5b7e
+
+	column 'Identifiant station'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68c179b8-2892-5ad5-84d4-6de5a2cfb4f8
+		summarizeBy: none
+		sourceColumn: station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Code station'
+		dataType: string
+		lineageTag: 6c32bd69-9c88-5bdf-888a-0858d22a6e1a
+		summarizeBy: none
+		sourceColumn: station_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Station
+		dataType: string
+		lineageTag: 875941e9-bd42-592c-a190-fddcb88d5355
+		summarizeBy: none
+		sourceColumn: station_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		lineageTag: c20a7a66-97ab-55d8-a474-c9c0306878cc
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitude
+		dataType: double
+		lineageTag: 55d4a38a-51a0-508f-a7c5-1a7587ff8ec2
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Capacité'
+		dataType: int64
+		formatString: #,0
+		lineageTag: adcd34cd-f5dd-5831-96de-b8ee09a8078d
+		summarizeBy: none
+		sourceColumn: capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Active
+		dataType: boolean
+		lineageTag: eaffc920-d68a-5b2f-b8a3-49a05e121100
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'État actuel'
+		dataType: string
+		lineageTag: 651983cc-fe8e-598c-80f6-985009f54661
+		summarizeBy: none
+		sourceColumn: current_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vélos maintenant'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b81bfa8b-ea6a-504a-90f4-6ce2de3f8826
+		summarizeBy: none
+		sourceColumn: bikes_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mécaniques maintenant'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 728d5839-c7b2-5536-9f00-51fa3f48b1cf
+		summarizeBy: none
+		sourceColumn: mechanical_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Électriques maintenant'
+		dataType: int64
+		formatString: #,0
+		lineageTag: c1ac7d36-cab5-5d03-8638-50ea3be86a55
+		summarizeBy: none
+		sourceColumn: ebike_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Places libres maintenant'
+		dataType: int64
+		formatString: #,0
+		lineageTag: e4946f45-6b3d-5ff5-a6e8-eb6be01b844c
+		summarizeBy: none
+		sourceColumn: docks_available
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Dernier signal de la station plus ancien que deux heures.
+	column 'Signal figé'
+		dataType: boolean
+		lineageTag: 825cfcf6-427a-5bf2-a560-fb7507a79112
+		summarizeBy: none
+		sourceColumn: is_stale
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Au-delà de la capacité'
+		dataType: boolean
+		lineageTag: 459caa5b-953d-5402-a994-6bd42536b09e
+		summarizeBy: none
+		sourceColumn: exceeds_capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Heure des jours de semaine où la station est le plus souvent vide.
+	column 'Heure le plus souvent vide'
+		dataType: int64
+		formatString: 0
+		lineageTag: 103d0589-6c05-581c-b982-a69fb72be4eb
+		summarizeBy: none
+		sourceColumn: most_often_empty_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Stations = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="reporting", Item="rpt_stations"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"station_id", "station_code", "station_name", "latitude", "longitude", "capacity", "is_active", "current_state", "bikes_available", "mechanical_available", "ebike_available", "docks_available", "is_stale", "exceeds_capacity", "most_often_empty_hour"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"station_id", Int64.Type}, {"station_code", type text}, {"station_name", type text}, {"latitude", type number}, {"longitude", type number}, {"capacity", Int64.Type}, {"is_active", type logical}, {"current_state", type text}, {"bikes_available", Int64.Type}, {"mechanical_available", Int64.Type}, {"ebike_available", Int64.Type}, {"docks_available", Int64.Type}, {"is_stale", type logical}, {"exceeds_capacity", type logical}, {"most_often_empty_hour", Int64.Type}}),
+				    Etat = Table.TransformColumns(Types, {{"current_state", each Record.FieldOrDefault([ok = "Disponible", empty = "Vide", full = "Pleine", closed = "Hors service"], _, "Absente du dernier relevé"), type text}})
+				in
+				    Etat
+
+	annotation PBI_ResultType = Table

@@ -1,9 +1,9 @@
 # Pipeline Vélib'
 
 Pipeline de données sur les flux temps réel de Vélib' Métropole : collecte toutes les cinq minutes,
-stockage brut dans PostgreSQL, transformations et tests dbt, orchestration Airflow, et un tableau de
-bord web (carte des stations en direct, tendances, qualité des données). Toute la stack démarre avec
-une seule commande Docker Compose.
+stockage brut dans PostgreSQL, transformations et tests dbt, orchestration Airflow, un tableau de
+bord web (carte des stations en direct, tendances, qualité des données) et un rapport Power BI sur
+les mêmes tables. Toute la stack démarre avec une seule commande Docker Compose.
 
 ```mermaid
 flowchart LR
@@ -17,6 +17,8 @@ flowchart LR
     M --> Q["monitoring<br>qualité des données"]
     M --> D["Tableau de bord<br>API FastAPI + carte"]
     Q --> D
+    M --> P["Rapport Power BI<br>modèle TMDL, rapport PBIR"]
+    Q --> P
 ```
 
 ## Stack
@@ -29,6 +31,7 @@ flowchart LR
 | Airflow 3.4 (LocalExecutor) | Planification, nouvelles tentatives, enchaînement collecte puis transformation |
 | Docker Compose | PostgreSQL, Airflow (API, planificateur, processeur de DAG), tableau de bord |
 | FastAPI, MapLibre GL, Observable Plot | API de lecture des marts, carte des stations et graphiques du tableau de bord |
+| Power BI (projet PBIP) | Modèle sémantique en étoile et rapport de quatre pages, versionnés en texte (TMDL, PBIR) |
 | GitHub Actions | Lint et tests, dbt sur jeux d'essai, API du tableau de bord, intégrité des DAG, stack complète sur les flux réels |
 
 ## Démarrage
@@ -96,6 +99,39 @@ Dépendances du tableau de bord :
 - L'image finale ne contient pas Node.js et l'API tourne avec un utilisateur sans droits.
 - `npm audit` et `pip-audit` ne signalaient aucune vulnérabilité connue le 18 décembre 2026.
 
+## Rapport Power BI
+
+Le dossier `powerbi/` contient un projet Power BI Desktop (`Velib.pbip`) branché sur l'entrepôt.
+Il est enregistré au format texte : le modèle en TMDL, le rapport en PBIR. Chaque mesure, relation
+ou visuel apparaît donc dans les différences Git comme le reste du code.
+
+Le modèle compte sept tables importées depuis PostgreSQL et un calendrier calculé. Le calendrier
+filtre les trois tables datées (relevés du réseau, heures par station, qualité de la collecte) et
+la table `Stations` filtre les deux tables par station. Les mesures sont en DAX, rangées par dossier
+(Réseau, Stations, Journée type, Qualité) ; celles du réseau prennent le dernier relevé de la période
+filtrée, et celles des stations ne classent une station qu'après 36 relevés en service.
+
+| Page | Contenu |
+|---|---|
+| Le réseau | Dernier relevé, vélos à quai et part des électriques, stations vides et pleines, écart sur une heure ; vélos par type et stations vides au fil du temps |
+| Journée type | Stations vides et vélos à quai selon l'heure, jours ouvrés et week-end séparés ; heure la plus tendue ; nombre de jours observés |
+| Stations | Classement des stations le plus souvent vides ou pleines ; pour la station choisie, risque de la trouver vide heure par heure et vélos à quai |
+| Qualité des données | Complétude de la collecte, stations muettes, capacités dépassées, collectes par heure, publications incomplètes de la liste des stations |
+
+Pour l'ouvrir :
+
+1. Laisser tourner la stack (`docker compose up -d`) : le rapport lit l'entrepôt sur `localhost:5433`.
+2. Ouvrir `powerbi/Velib.pbip` avec une version récente de Power BI Desktop (2026). Les versions
+   plus anciennes ne lisent pas ce format de rapport.
+3. Cliquer sur Actualiser. Aux premiers identifiants demandés, choisir « Base de données » et saisir
+   `velib` / `velib`. Si Power BI propose de se connecter sans chiffrement, accepter : l'entrepôt
+   local n'a pas de certificat.
+
+L'adresse et la base sont deux paramètres du modèle (`Serveur`, `Base`), modifiables dans
+Transformer les données. Le rapport lit les marts et trois vues du schéma `reporting`, construites
+par dbt pour lui : état des stations au dernier relevé, contrôles horaires et publications en heure
+locale.
+
 ## Comment ça marche
 
 ### Collecte : `velib_collect`, toutes les cinq minutes
@@ -143,6 +179,9 @@ Chaque flux est stocké tel quel en JSONB dans `raw.gbfs_snapshots`, une ligne p
 | marts | `mart_station_summary` | Une ligne par station sur toute la période : part du temps vide ou pleine, vélos moyens, heure où elle est le plus souvent vide |
 | monitoring | `dq_status_hourly` | Complétude de la collecte et anomalies du flux, heure par heure |
 | monitoring | `dq_information_publications` | Chaque version du flux des caractéristiques, avec ses attributs manquants |
+| reporting | `rpt_stations` | Vue : chaque station, son état au dernier relevé et l'heure où elle est le plus souvent vide |
+| reporting | `rpt_quality_hourly` | Vue : contrôles horaires de la collecte, en heure locale |
+| reporting | `rpt_information_publications` | Vue : publications du flux des caractéristiques en heure locale, incomplètes signalées |
 
 Quelques choix :
 

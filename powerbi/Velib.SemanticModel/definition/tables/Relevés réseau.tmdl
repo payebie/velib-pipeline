@@ -1,0 +1,227 @@
+/// Totaux du réseau à chaque relevé (marts.mart_network_snapshot).
+table 'Relevés réseau'
+	lineageTag: c19ec17f-8274-526f-80eb-3e27bcf11aa3
+
+	/// Dernier relevé dans le contexte (page, filtre de dates).
+	measure 'Dernier relevé' = MAX('Relevés réseau'[Relevé])
+		formatString: dd/mm/yyyy hh:nn
+		displayFolder: Réseau
+		lineageTag: 769068d5-5a37-50b7-8d1d-663b64e58a0e
+
+	measure 'Libellé du dernier relevé' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    IF(
+			        NOT ISBLANK(dernier),
+			        FORMAT(dernier, "ddd d mmm", "fr-FR") & ", " & FORMAT(dernier, "hh:nn")
+			    )
+		displayFolder: Réseau
+		lineageTag: dd58c97f-0e3c-53bf-b2fb-818c0599cf1c
+
+	/// Vélos disponibles au dernier relevé du contexte.
+	measure 'Vélos à quai' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    CALCULATE(SUM('Relevés réseau'[Vélos disponibles]), 'Relevés réseau'[Relevé] = dernier)
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: ba45f870-3575-5238-bca9-1948407fbdb8
+
+	measure 'Vélos mécaniques' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    CALCULATE(SUM('Relevés réseau'[Mécaniques disponibles]), 'Relevés réseau'[Relevé] = dernier)
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: bad2e0e1-e41b-5da3-9062-89b63ca58a20
+
+	measure 'Vélos électriques' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    CALCULATE(SUM('Relevés réseau'[Électriques disponibles]), 'Relevés réseau'[Relevé] = dernier)
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: 5e207c39-8a2d-50ab-8338-aef5dc22b9ce
+
+	measure 'Places libres' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    CALCULATE(SUM('Relevés réseau'[Places disponibles]), 'Relevés réseau'[Relevé] = dernier)
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: 2fca06ac-f6a0-5b1d-a466-e67fbfa2d4d8
+
+	measure 'Stations vides' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    CALCULATE(SUM('Relevés réseau'[Nb stations vides]), 'Relevés réseau'[Relevé] = dernier)
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: 5f0a1f51-0cdf-51ec-8c27-1fb97f898882
+
+	measure 'Stations pleines' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    CALCULATE(SUM('Relevés réseau'[Nb stations pleines]), 'Relevés réseau'[Relevé] = dernier)
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: ed7866aa-e64b-5f9e-bc99-296738a85fa0
+
+	measure 'Stations en service' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			RETURN
+			    CALCULATE(SUM('Relevés réseau'[Nb stations en service]), 'Relevés réseau'[Relevé] = dernier)
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: f8c3df02-bf70-51d7-91c8-e301dd7cce9f
+
+	measure 'Part des vélos électriques' = DIVIDE([Vélos électriques], [Vélos à quai])
+		formatString: 0.0 %
+		displayFolder: Réseau
+		lineageTag: 912b062a-0b59-5a17-abc9-a07828f45ebb
+
+	/// Vélos à quai au relevé le plus proche d'une heure avant le dernier (au moins 55 minutes).
+	measure 'Vélos à quai une heure avant' =
+			VAR dernier = MAX('Relevés réseau'[Relevé])
+			VAR avant =
+			    CALCULATE(
+			        MAX('Relevés réseau'[Relevé]),
+			        REMOVEFILTERS('Relevés réseau'),
+			        REMOVEFILTERS(Calendrier),
+			        'Relevés réseau'[Relevé] <= dernier - 55 / 1440
+			    )
+			RETURN
+			    IF(
+			        NOT ISBLANK(avant),
+			        CALCULATE(
+			            SUM('Relevés réseau'[Vélos disponibles]),
+			            REMOVEFILTERS('Relevés réseau'),
+			            REMOVEFILTERS(Calendrier),
+			            'Relevés réseau'[Relevé] = avant
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Réseau
+		lineageTag: 35a37794-b363-5090-bc4b-69894f7fac2d
+
+	measure 'Écart sur une heure' =
+			VAR avant = [Vélos à quai une heure avant]
+			RETURN
+			    IF(NOT ISBLANK(avant), [Vélos à quai] - avant)
+		formatString: +#,0;-#,0;0
+		displayFolder: Réseau
+		lineageTag: 426f4b32-b066-5189-a389-9094d67806d1
+
+	/// Heure du relevé (heure de Paris).
+	column 'Relevé'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 588a52dd-c840-5b1c-a186-4ce3ea8f7970
+		summarizeBy: none
+		sourceColumn: feed_updated_at_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jour
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 98c233b3-891c-5344-9f3e-7e9c5ad7b4aa
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nb stations publiées'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 2cd53f4a-6247-5a05-ae4b-3d6c9cf123f2
+		summarizeBy: none
+		sourceColumn: stations_reporting
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nb stations en service'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c1f1692b-ea99-5895-9728-29156148436d
+		summarizeBy: none
+		sourceColumn: stations_operational
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vélos disponibles'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 499fb688-aa92-508e-85e1-069687ef6249
+		summarizeBy: none
+		sourceColumn: bikes_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mécaniques disponibles'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1f79482d-b731-5391-8878-36d4834d637c
+		summarizeBy: none
+		sourceColumn: mechanical_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Électriques disponibles'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e7851320-55f5-5a2b-bac5-7208349139cc
+		summarizeBy: none
+		sourceColumn: ebike_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Places disponibles'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 42966496-fe7a-5418-b8fb-e4682c423802
+		summarizeBy: none
+		sourceColumn: docks_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nb stations vides'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 69e976ee-d84b-5478-b3e1-9e26f28e9c87
+		summarizeBy: none
+		sourceColumn: stations_empty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nb stations pleines'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e22f074f-f4fd-5ba6-b82e-15174cfb8bb2
+		summarizeBy: none
+		sourceColumn: stations_full
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Relevés réseau' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="marts", Item="mart_network_snapshot"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"feed_updated_at_local", "stations_reporting", "stations_operational", "bikes_available", "mechanical_available", "ebike_available", "docks_available", "stations_empty", "stations_full"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"feed_updated_at_local", type datetime}, {"stations_reporting", Int64.Type}, {"stations_operational", Int64.Type}, {"bikes_available", Int64.Type}, {"mechanical_available", Int64.Type}, {"ebike_available", Int64.Type}, {"docks_available", Int64.Type}, {"stations_empty", Int64.Type}, {"stations_full", Int64.Type}}),
+				    Jour = Table.AddColumn(Types, "jour", each DateTime.Date([feed_updated_at_local]), type date)
+				in
+				    Jour
+
+	annotation PBI_ResultType = Table
