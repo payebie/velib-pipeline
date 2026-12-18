@@ -14,3 +14,7 @@ dbt/.user.yml
 
 # Sauvegardes de la base (pg_dump)
 *.dump
+
+# Tableau de bord : dépendances npm et fichiers copiés par vendor.mjs (reconstruits par le Dockerfile)
+dashboard/node_modules/
+dashboard/static/vendor/

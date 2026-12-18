@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vélib' Métropole, état du réseau</title>
+<meta name="description" content="Disponibilité des stations Vélib' Métropole, collectée toutes les cinq minutes : carte, journée type, stations à surveiller et qualité des données.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/plot.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>Le réseau Vélib' en direct</h1>
+    <p class="sub">Disponibilité des stations de Paris et de la petite couronne, relevée toutes les cinq minutes.</p>
+  </div>
+  <p class="fresh" id="fresh" aria-live="polite"><span class="pulse" aria-hidden="true"></span><span id="fresh-text">Chargement des données…</span></p>
+</header>
+
+<main>
+  <section class="live" aria-label="État actuel">
+    <div class="mapwrap">
+      <div id="map" role="region" aria-label="Carte des stations"></div>
+      <div class="maptools">
+        <label class="search">
+          <span class="visually-hidden">Chercher une station</span>
+          <input id="search" type="search" list="station-names" placeholder="Chercher une station" autocomplete="off">
+        </label>
+        <datalist id="station-names"></datalist>
+        <div class="filters" role="group" aria-label="Afficher">
+          <button type="button" data-filter="all" aria-pressed="true">Toutes</button>
+          <button type="button" data-filter="empty" aria-pressed="false">Vides</button>
+          <button type="button" data-filter="full" aria-pressed="false">Pleines</button>
+          <button type="button" data-filter="ebikes" aria-pressed="false">Avec un vélo électrique</button>
+        </div>
+      </div>
+      <ul class="legend" aria-label="Légende de la carte">
+        <li><i class="k-ok"></i>Vélos et places disponibles</li>
+        <li><i class="k-empty"></i>Vide</li>
+        <li><i class="k-full"></i>Pleine</li>
+        <li><i class="k-closed"></i>Hors service</li>
+        <li class="size">Taille : nombre de vélos</li>
+      </ul>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <section class="band" aria-labelledby="period-title">
+    <div class="band-head">
+      <h2 id="period-title">Depuis le début de la collecte</h2>
+      <p id="period-lead" class="lead"></p>
+    </div>
+    <div class="chart" id="chart-bikes"></div>
+    <div class="chart short" id="chart-stations"></div>
+  </section>
+
+  <section class="band split">
+    <div aria-labelledby="typical-title">
+      <h2 id="typical-title">Une journée type</h2>
+      <p id="typical-lead" class="lead"></p>
+      <div class="chart" id="chart-typical"></div>
+    </div>
+    <div aria-labelledby="watch-title">
+      <h2 id="watch-title">Stations à surveiller</h2>
+      <p class="lead">Part du temps passé vide ou pleine, sur les relevés où la station était en service. Cliquez une station pour la voir sur la carte.</p>
+      <div class="rankings">
+        <div><h3>Le plus souvent vides</h3><ol id="rank-empty" class="rank"></ol></div>
+        <div><h3>Le plus souvent pleines</h3><ol id="rank-full" class="rank"></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="quality-title">
+    <div class="band-head">
+      <h2 id="quality-title">Qualité des données</h2>
+      <p class="lead">Ce que le pipeline mesure sur le flux à chaque transformation, plutôt que de le supposer.</p>
+    </div>
+    <div class="quality" id="quality"></div>
+    <div class="chart short" id="chart-runs"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Données : flux GBFS de Vélib' Métropole, Licence Ouverte. Fond de carte © OpenStreetMap, © CARTO.</p>
+  <p>Collecte par Airflow toutes les cinq minutes, transformations dbt toutes les quinze minutes, entrepôt PostgreSQL. Code : <a href="https://github.com/payebie/velib-pipeline">github.com/payebie/velib-pipeline</a>.</p>
+</footer>
+</body>
+</html>

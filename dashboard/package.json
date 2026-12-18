@@ -1,0 +1,14 @@
+{
+  "name": "velib-dashboard",
+  "private": true,
+  "description": "Bibliothèques de l'interface du tableau de bord, copiées dans static/vendor",
+  "scripts": {
+    "vendor": "node vendor.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@observablehq/plot": "0.6.19",
+    "d3": "7.9.2",
+    "maplibre-gl": "6.22.0"
+  }
+}
