@@ -1,22 +1,4 @@
--- Vue d'ensemble du réseau heure par heure : vélos disponibles, part des vélos électriques,
--- stations vides ou pleines. Chaque flux est d'abord totalisé, puis les flux de l'heure sont moyennés.
-
-with per_snapshot as (
-
-    select
-        feed_updated_at,
-        min(feed_updated_at_local)                              as feed_updated_at_local,
-        count(*)                                                as stations_reporting,
-        count(*) filter (where is_operational)                  as stations_operational,
-        sum(bikes_available) filter (where is_operational)      as bikes_available,
-        sum(ebike_available) filter (where is_operational)      as ebike_available,
-        sum(docks_available) filter (where is_operational)      as docks_available,
-        count(*) filter (where is_empty)                        as stations_empty,
-        count(*) filter (where is_full)                         as stations_full
-    from {{ ref('fct_station_status') }}
-    group by feed_updated_at
-
-)
+-- Vue d'ensemble du réseau heure par heure : moyenne des relevés de l'heure.
 
 select
     date_trunc('hour', feed_updated_at)                                         as hour_start,
@@ -31,5 +13,5 @@ select
     round(avg(stations_empty), 1)                                               as avg_stations_empty,
     round(avg(stations_full), 1)                                                as avg_stations_full,
     round(avg(stations_empty::numeric / nullif(stations_operational, 0)), 3)    as share_stations_empty
-from per_snapshot
+from {{ ref('mart_network_snapshot') }}
 group by date_trunc('hour', feed_updated_at)

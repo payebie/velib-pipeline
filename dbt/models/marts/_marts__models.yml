@@ -54,6 +54,39 @@ models:
               arguments:
                 expression: "share_empty between 0 and 1"
 
+  - name: mart_network_snapshot
+    description: "Le réseau à chaque relevé : vélos et bornettes des stations en service, stations vides et pleines."
+    columns:
+      - name: feed_updated_at
+        data_tests: [unique, not_null]
+      - name: bikes_available
+        data_tests: [non_negative]
+
+  - name: mart_network_hour_of_day
+    description: "Réseau habituel par heure locale, jours ouvrés et week-end séparés."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [is_weekend, local_hour]
+
+  - name: mart_station_summary
+    description: "Comportement de chaque station sur la période : part du temps vide ou pleine, heure la plus souvent vide."
+    columns:
+      - name: station_id
+        data_tests: [unique, not_null]
+      - name: share_empty
+        data_tests:
+          - expression_is_true:
+              name: station_summary_share_empty_between_0_and_1
+              arguments:
+                expression: "share_empty between 0 and 1"
+      - name: most_often_empty_hour
+        data_tests:
+          - expression_is_true:
+              name: station_summary_hour_between_0_and_23
+              arguments:
+                expression: "most_often_empty_hour between 0 and 23"
+
   - name: mart_network_hourly
     description: "Vue d'ensemble du réseau heure par heure."
     columns:
