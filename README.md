@@ -1,8 +1,9 @@
 # Pipeline Vélib'
 
 Pipeline de données sur les flux temps réel de Vélib' Métropole : collecte toutes les cinq minutes,
-stockage brut dans PostgreSQL, transformations et tests dbt, orchestration Airflow, tableau de bord
-Streamlit. Toute la stack démarre avec une seule commande Docker Compose.
+stockage brut dans PostgreSQL, transformations et tests dbt, orchestration Airflow, et un tableau de
+bord web (carte des stations en direct, tendances, qualité des données). Toute la stack démarre avec
+une seule commande Docker Compose.
 
 ```mermaid
 flowchart LR
@@ -14,7 +15,7 @@ flowchart LR
     I --> M["marts<br>états, agrégats horaires,<br>journée type"]
     S --> M
     M --> Q["monitoring<br>qualité des données"]
-    M --> D["Tableau de bord<br>Streamlit"]
+    M --> D["Tableau de bord<br>API FastAPI + carte"]
     Q --> D
 ```
 
@@ -27,8 +28,8 @@ flowchart LR
 | dbt 1.12 (dbt-postgres) | Modèles incrémentaux, historique des stations, agrégats, tests, fraîcheur de la source |
 | Airflow 3.4 (LocalExecutor) | Planification, nouvelles tentatives, enchaînement collecte puis transformation |
 | Docker Compose | PostgreSQL, Airflow (API, planificateur, processeur de DAG), tableau de bord |
-| Streamlit | Carte des stations, évolution du réseau, stations le plus souvent vides, qualité |
-| GitHub Actions | Lint et tests, dbt sur jeux d'essai, intégrité des DAG, stack complète sur les flux réels |
+| FastAPI, MapLibre GL, Observable Plot | API de lecture des marts, carte des stations et graphiques du tableau de bord |
+| GitHub Actions | Lint et tests, dbt sur jeux d'essai, API du tableau de bord, intégrité des DAG, stack complète sur les flux réels |
 
 ## Démarrage
 
@@ -44,8 +45,8 @@ Le premier démarrage construit les images (quelques minutes). Ensuite :
 
 | Service | Adresse | Accès |
 |---|---|---|
-| Airflow | http://localhost:8080 | `airflow` / `airflow` |
 | Tableau de bord | http://localhost:8501 | |
+| Airflow | http://localhost:8080 | `airflow` / `airflow` |
 | Entrepôt PostgreSQL | `localhost:5433`, base `velib` | `velib` / `velib` |
 
 Les deux DAG sont actifs dès le démarrage : la première collecte a lieu dans les cinq minutes, la
@@ -59,6 +60,42 @@ supprime tout, données comprises.
 Les mots de passe et ports sont ceux d'une démonstration locale : les ports ne sont ouverts que
 sur la machine (`127.0.0.1`).
 
+## Tableau de bord
+
+La page s'ouvre sur la carte des stations (environ 1 500 en service), colorées selon leur état au
+dernier relevé : vide en rouge, pleine en noir, hors service en blanc, les autres en gris, avec une
+taille qui suit le nombre de vélos. Des filtres isolent les stations vides, pleines ou avec au
+moins un vélo électrique, et un champ de recherche retrouve une station par son nom.
+
+À côté de la carte, le panneau donne l'état du réseau : vélos à quai, dont électriques, stations
+vides et pleines, l'écart avec le relevé d'il y a une heure et la moyenne observée à la même heure
+(jours ouvrés et week-end séparés, avec le nombre de jours sur lequel elle repose). Un clic sur une
+station remplace ce résumé par sa fiche : bornettes occupées par type de vélo, part du temps passée
+vide ou pleine depuis le début de la collecte, courbe des 48 dernières heures et, heure par heure,
+la part des relevés de semaine où elle était vide.
+
+Plus bas : l'évolution du réseau depuis le début de la collecte, une journée type des stations
+vides, les dix stations le plus souvent vides et le plus souvent pleines (classées seulement après
+36 relevés en service, soit trois heures) et la qualité des données (complétude de la collecte,
+stations muettes, capacités dépassées, publications incomplètes de la liste des stations). La page
+se rafraîchit toute seule ; l'en-tête indique l'heure du relevé affiché et signale une collecte
+arrêtée.
+
+L'API (`dashboard/api.py`) ne fait que lire les tables `marts` et `monitoring`, avec un cache de
+30 secondes. La page est en HTML, CSS et JavaScript sans framework. Les bibliothèques (MapLibre GL,
+Observable Plot, d3) et la police Instrument Sans sont servies par l'API elle-même, aucune n'est
+chargée depuis un CDN ; seul le fond de carte vient de CARTO (données OpenStreetMap).
+
+Dépendances du tableau de bord :
+
+- npm installe les versions exactes de `package-lock.json` et vérifie l'empreinte sha512 de chaque
+  paquet (`npm ci`). L'option `--ignore-scripts` bloque les scripts d'installation, la voie
+  habituelle des paquets malveillants.
+- `requirements.txt` est généré par `pip-compile --generate-hashes` : pip refuse tout paquet dont
+  l'empreinte diffère, et n'installe que des wheels.
+- L'image finale ne contient pas Node.js et l'API tourne avec un utilisateur sans droits.
+- `npm audit` et `pip-audit` ne signalaient aucune vulnérabilité connue le 18 décembre 2026.
+
 ## Comment ça marche
 
 ### Collecte : `velib_collect`, toutes les cinq minutes
@@ -70,16 +107,16 @@ Deux tâches en parallèle (mappage dynamique), une par flux :
 
 Chaque flux est stocké tel quel en JSONB dans `raw.gbfs_snapshots`, une ligne par flux reçu.
 
-- **Idempotence** : clé unique (flux, horodatage du flux). Une tâche relancée ou un flux non
-  renouvelé ne crée pas de doublon.
-- **Déduplication par contenu** : le flux des caractéristiques est republié chaque minute avec un
-  nouvel horodatage, même quand rien ne change. Une empreinte SHA-256 du contenu évite de stocker
-  ces copies : seules les versions réellement différentes entrent en base.
-- **Contrôle minimal** : un flux inexploitable (JSON invalide, aucune station, horodatage absent,
-  plus de 5 % de stations sans les champs indispensables) est rejeté et la tâche échoue. Les
-  incohérences de contenu ne bloquent rien : elles sont mesurées par dbt.
-- **Pas de rattrapage** : le flux ne donne que l'état présent, une collecte manquée est perdue
-  (`catchup=False`). La complétude de la collecte est donc suivie heure par heure.
+- Une clé unique (flux, horodatage du flux) rend la collecte idempotente : une tâche relancée ou un
+  flux non renouvelé ne crée pas de doublon.
+- Le flux des caractéristiques est republié chaque minute avec un nouvel horodatage, même quand rien
+  ne change. Une empreinte SHA-256 du contenu évite de stocker ces copies : seules les versions
+  différentes entrent en base.
+- Un flux inexploitable (JSON invalide, aucune station, horodatage absent, plus de 5 % de stations
+  sans les champs indispensables) est rejeté et la tâche échoue. Les incohérences de contenu ne
+  bloquent rien : dbt les mesure.
+- Le flux ne donne que l'état présent : une collecte manquée est perdue (`catchup=False`). La
+  complétude de la collecte est donc suivie heure par heure.
 
 ### Transformation : `velib_transform`, toutes les quinze minutes
 
@@ -99,30 +136,32 @@ Chaque flux est stocké tel quel en JSONB dans `raw.gbfs_snapshots`, une ligne p
 | marts | `dim_stations` | Dernière version connue de chaque station, active ou retirée |
 | marts | `fct_station_status` | État à chaque flux, capacité valable à cet instant, indicateurs vide, pleine, signal figé (incrémental) |
 | marts | `fct_station_hourly` | Disponibilité par station et par heure (incrémental) |
+| marts | `mart_network_snapshot` | Totaux du réseau à chaque relevé : vélos par type, bornettes, stations vides et pleines (incrémental) |
 | marts | `mart_network_hourly` | Vue du réseau heure par heure |
+| marts | `mart_network_hour_of_day` | Réseau moyen à chaque heure de la journée, jours ouvrés et week-end séparés |
 | marts | `mart_station_daily_profile` | Journée type par station, jours ouvrés et week-end séparés |
+| marts | `mart_station_summary` | Une ligne par station sur toute la période : part du temps vide ou pleine, vélos moyens, heure où elle est le plus souvent vide |
 | monitoring | `dq_status_hourly` | Complétude de la collecte et anomalies du flux, heure par heure |
 | monitoring | `dq_information_publications` | Chaque version du flux des caractéristiques, avec ses attributs manquants |
 
 Quelques choix :
 
-- **Historique recalculé plutôt que snapshot dbt.** Les versions du flux des caractéristiques sont
-  toutes conservées dans la couche raw. L'historique est donc un modèle ordinaire, que l'on peut
-  reconstruire à tout moment, et ses dates de validité sont celles de la publication du flux, pas
-  celles de l'exécution de dbt.
-- **Jointure à date.** `fct_station_status` prend la capacité valable au moment de chaque état :
-  si une station est agrandie, les taux de remplissage passés ne changent pas.
-- **Incrémental avec recouvrement.** Chaque exécution relit les 15 dernières minutes déjà traitées ;
-  les doublons sont remplacés grâce à la clé unique (`delete+insert`). Un chargement concurrent ne
-  peut pas passer entre deux exécutions.
-- **Omission n'est pas modification.** Un attribut absent d'une publication garde sa dernière
-  valeur connue dans l'historique ; l'omission est mesurée dans `dq_information_publications`.
-- **Historique protégé.** Les modèles qui accumulent l'historique ignorent `--full-refresh` : la
-  couche raw n'est gardée que quelques jours, une reconstruction complète effacerait le passé.
-  Elle reste possible sur demande explicite, tant que la couche raw couvre toute la période :
+- L'historique des stations est un modèle ordinaire, pas un snapshot dbt. Toutes les versions du
+  flux des caractéristiques restent dans la couche raw : on peut le reconstruire à tout moment, et
+  ses dates de validité sont celles de la publication du flux, pas celles de l'exécution de dbt.
+- `fct_station_status` prend la capacité valable au moment de chaque état. Si une station est
+  agrandie, les taux de remplissage passés ne changent pas.
+- Chaque exécution incrémentale relit les 15 dernières minutes déjà traitées et remplace les
+  doublons grâce à la clé unique (`delete+insert`). Un chargement concurrent ne peut pas passer
+  entre deux exécutions.
+- Un attribut absent d'une publication garde sa dernière valeur connue dans l'historique, au lieu
+  de créer une nouvelle version ; l'omission est mesurée dans `dq_information_publications`.
+- Les modèles qui accumulent l'historique ignorent `--full-refresh`, parce que la couche raw n'est
+  gardée que quelques jours et qu'une reconstruction complète effacerait le passé. Elle reste
+  possible sur demande explicite, tant que la couche raw couvre toute la période :
   `dbt build --full-refresh --vars '{allow_full_refresh: true}'`.
-- **Sans paquet externe.** Les tests génériques (`non_negative`, `unique_combination_of_columns`,
-  `expression_is_true`) sont écrits dans `dbt/macros`, pour un projet sans `dbt deps`.
+- Les tests génériques (`non_negative`, `unique_combination_of_columns`, `expression_is_true`) sont
+  écrits dans `dbt/macros` : le projet n'a pas besoin de `dbt deps`.
 
 ### Qualité des données
 
@@ -136,8 +175,8 @@ Quelques choix :
 | Stations présentes dans l'état mais jamais publiées | Test dbt | Avertissement |
 | Vélos + bornettes supérieurs à la capacité (> 5 % des états d'une heure) | Test dbt | Avertissement |
 | Attribut manquant dans une publication des dernières 24 h | Test dbt | Avertissement |
-| Complétude de la collecte, signaux figés (plus de 2 h), anomalies par heure | `monitoring.dq_status_hourly` | Suivi dans le temps |
-| Attributs manquants par publication | `monitoring.dq_information_publications` | Suivi dans le temps |
+| Complétude de la collecte, signaux figés (plus de 2 h), anomalies par heure | `monitoring.dq_status_hourly` | Suivi dans le temps, affiché dans le tableau de bord |
+| Attributs manquants par publication | `monitoring.dq_information_publications` | Suivi dans le temps, affiché dans le tableau de bord |
 
 ## Résultats mesurés
 
@@ -154,33 +193,33 @@ Première collecte en continu sur un poste Windows avec Docker Desktop, du mercr
 
 Ce que montrent les données :
 
-- **Le réseau se vide aux heures de pointe.** Les stations comptent jusqu'à 20 463 vélos à 6 h et
+- Le réseau se vide aux heures de pointe. Les stations comptent jusqu'à 20 463 vélos à 6 h et
   descendent à 17 052 à 18 h 45 : environ 3 400 vélos de moins à quai au retour du travail.
-- **Les vélos électriques partent en premier.** Leur part parmi les vélos disponibles passe de
-  39,7 % la nuit à 34,6 % au creux du soir.
-- **Les stations vides culminent en fin de matinée.** De 25 stations vides à 21 h 45 à 173 le jeudi
-  à 12 h 25, soit plus de 11 % des stations en service. Sur la période, 745 stations n'ont jamais
-  été vides ; une seule l'a été plus de la moitié du temps.
+- Les vélos électriques partent en premier : leur part parmi les vélos disponibles passe de 39,7 %
+  la nuit à 34,6 % au creux du soir.
+- Les stations vides sont les plus nombreuses en fin de matinée : de 25 à 21 h 45, elles passent à
+  173 le jeudi à 12 h 25, soit plus de 11 % des stations en service. Sur la période, 745 stations
+  n'ont jamais été vides ; une seule l'a été plus de la moitié du temps.
 
 Ce que les données réelles ont appris au pipeline (corrigé, et couvert par les jeux d'essai) :
 
-- **Publication incomplète.** Le 17 décembre à 17 h 39 et à 18 h 39, le flux des caractéristiques
-  a été publié sans `stationCode` pour les 1 525 stations, puis corrigé cinq minutes plus tard.
-  Sans précaution, l'historique aurait créé 6 100 fausses versions de stations. Un attribut absent
-  garde désormais sa dernière valeur connue, et l'omission est mesurée.
-- **Même contenu, autre ordre.** Environ une fois par heure, les stations sont republiées dans un
-  autre ordre : 30 copies stockées au lieu de 6 versions. L'empreinte du contenu ne dépend plus de
+- Le 17 décembre à 17 h 39 et à 18 h 39, le flux des caractéristiques a été publié sans
+  `stationCode` pour les 1 525 stations, puis corrigé cinq minutes plus tard. Sans précaution,
+  l'historique aurait créé 6 100 fausses versions de stations. Un attribut absent garde désormais
+  sa dernière valeur connue, et l'omission est mesurée.
+- Environ une fois par heure, les stations sont republiées dans un autre ordre, avec le même
+  contenu : 30 copies stockées au lieu de 6 versions. L'empreinte du contenu ne dépend plus de
   l'ordre.
-- **Seuil calibré sur la donnée.** Les stations se signalent environ une fois par heure (âge médian
-  du dernier signal : 33 minutes). Avec un seuil de 60 minutes, 4,9 % des états étaient marqués
-  « signal figé », la plupart à tort ; à 120 minutes, il en reste 1,37 %, concentrés sur 29 stations, dont 18
-  muettes pendant toute la période.
+- Les stations se signalent environ une fois par heure (âge médian du dernier signal : 33 minutes).
+  Avec un seuil de 60 minutes, 4,9 % des états étaient marqués « signal figé », la plupart à tort.
+  À 120 minutes, il en reste 1,37 %, concentrés sur 29 stations, dont 18 muettes pendant toute la
+  période.
 
 ![Âge du dernier signal des stations installées](docs/age-dernier-signal.png)
 
-- **Capacité publiée incohérente.** 1,09 % des états annoncent plus de vélos et de bornettes libres
-  que la capacité publiée. Ils concernent 28 stations, dont 8 en dépassement à chaque relevé :
-  pour celles-là, la capacité publiée ne semble pas à jour.
+- 1,09 % des états annoncent plus de vélos et de bornettes libres que la capacité publiée. Ils
+  concernent 28 stations, dont 8 en dépassement à chaque relevé : pour celles-là, la capacité
+  publiée ne semble pas à jour.
 
 Les graphiques sont produits par `scripts/figures.py` à partir de l'entrepôt.
 
@@ -188,9 +227,9 @@ Les graphiques sont produits par `scripts/figures.py` à partir de l'entrepôt.
 
 | Workflow | Contenu |
 |---|---|
-| `CI` | ruff ; pytest (parseur, chargement idempotent, purge) sur PostgreSQL ; `dbt build` complet puis incrémental sur les jeux d'essai, avec contrôle des résultats attendus ; intégrité des DAG avec Airflow 3.4.1 |
+| `CI` | ruff ; pytest (parseur, chargement idempotent, purge) sur PostgreSQL ; `dbt build` complet puis incrémental sur les jeux d'essai, avec contrôle des résultats attendus, puis tests de l'API du tableau de bord sur ces tables ; intégrité des DAG avec Airflow 3.4.1 |
 | `Flux réel` | Deux collectes sur l'API en ligne puis `dbt build` : vérifie que le format du flux n'a pas changé. Chaque semaine et à chaque envoi sur `main` |
-| `Stack Docker` | Construction des images, `docker compose up`, collecte et transformation déclenchées comme depuis l'interface (planificateur, LocalExecutor, API d'exécution), contrôle des tables, tableau de bord joignable |
+| `Stack Docker` | Construction des images, `docker compose up`, collecte et transformation déclenchées comme depuis l'interface (planificateur, LocalExecutor, API d'exécution), contrôle des tables, puis de l'API et des fichiers du tableau de bord |
 
 Les jeux d'essai (`tests/fixtures`) reprennent le format du flux Vélib' avec des stations fictives
 qui couvrent les cas limites : station hors service, vide, pleine, capacité dépassée, station
@@ -208,24 +247,36 @@ cd dbt && dbt build --profiles-dir .                  # transformations et tests
 pytest                                                # tests (ceux qui demandent une base sont ignorés sans base)
 ```
 
+Tableau de bord (Node.js 22 pour copier les bibliothèques de l'interface) :
+
+```bash
+cd dashboard
+npm ci --ignore-scripts && npm run vendor             # bibliothèques copiées dans static/vendor
+pip install --require-hashes -r requirements.txt
+uvicorn api:app --port 8501                           # http://localhost:8501
+```
+
 ## Limites
 
 - Le flux ne donne que l'état présent : pas d'historique avant la mise en route, et une collecte
   manquée ne se rattrape pas. Les résultats ci-dessus portent sur 38 heures, un mercredi et un
-  jeudi : ils ne disent rien du week-end ni des variations d'une semaine à l'autre.
+  jeudi : ils ne disent rien du week-end ni des variations d'une semaine à l'autre. Le tableau de
+  bord affiche le nombre de jours derrière chaque moyenne pour cette raison.
 - Une station publiée pour la première fois après des états déjà transformés reste marquée
   inconnue sur ces états passés (les modèles incrémentaux ne les relisent pas).
-- Toutes les briques tournent sur une seule machine (LocalExecutor, une instance PostgreSQL) : le
-  volume reste modeste (1 525 stations, 288 collectes par jour, environ 170 Mo par jour en base),
+- Toutes les briques tournent sur une seule machine (LocalExecutor, une instance PostgreSQL). Le
+  volume reste modeste (1 525 stations, 288 collectes par jour, environ 170 Mo par jour en base) :
   un entrepôt en colonnes et un exécuteur distribué ne se justifieraient qu'à plus grande échelle.
-- Pas d'alerte envoyée en cas d'échec : les échecs sont visibles dans Airflow et dans
-  `monitoring.dq_status_hourly`.
+- Aucune alerte n'est envoyée en cas d'échec : les échecs sont visibles dans Airflow, dans
+  `monitoring.dq_status_hourly` et dans l'en-tête du tableau de bord quand la collecte s'arrête.
 
 ## Données
 
 Flux GBFS de Vélib' Métropole, publiés en open data sous Licence Ouverte (Etalab).
-© Smovengo / Syndicat Autolib' Vélib' Métropole. Les jeux d'essai du dépôt sont fictifs.
+© Smovengo / Syndicat Autolib' Vélib' Métropole. Fond de carte © OpenStreetMap contributors, © CARTO.
+Les jeux d'essai du dépôt sont fictifs.
 
 ## Licence
 
-Code sous licence MIT.
+Code sous licence MIT. Les licences des bibliothèques de l'interface sont copiées avec elles
+(`static/vendor/LICENCES.txt`).
