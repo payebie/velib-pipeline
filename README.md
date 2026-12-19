@@ -131,6 +131,8 @@ vélos mécaniques, bleu pour les électriques, rouge pour les stations vides.
 
 ![Une journée type](docs/powerbi-journee-type.png)
 
+![Stations à surveiller](docs/powerbi-stations.png)
+
 Pour l'ouvrir :
 
 1. Laisser tourner la stack (`docker compose up -d`) : le rapport lit l'entrepôt sur `localhost:5433`.
