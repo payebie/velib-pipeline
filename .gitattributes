@@ -1,3 +1,8 @@
 # Fins de ligne Unix dans le dépôt et dans les conteneurs, y compris après un clone sous Windows.
 * text=auto eol=lf
 *.png binary
+
+# Power BI Desktop enregistre le projet en CRLF : même convention à l'extraction,
+# pour qu'un simple enregistrement ne marque pas tous les fichiers comme modifiés.
+powerbi/** text=auto eol=crlf
+powerbi/**/*.png binary
