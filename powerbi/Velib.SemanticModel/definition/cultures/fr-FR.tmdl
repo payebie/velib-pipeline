@@ -1,0 +1,305 @@
+cultureInfo fr-FR
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "relevés_réseau.écart_sur_une_heure": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Relevés réseau",
+			          "ConceptualProperty": "Écart sur une heure"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Vélos à quai, écart sur une heure": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "relevés_réseau.libellé_du_dernier_relevé": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Relevés réseau",
+			          "ConceptualProperty": "Libellé du dernier relevé"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Dernier relevé": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "relevés_réseau.jours_de_weekend_observés": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Relevés réseau",
+			          "ConceptualProperty": "Jours de week-end observés"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Jours de week-end observés": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "relevés_réseau.jours_de_semaine_observés": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Relevés réseau",
+			          "ConceptualProperty": "Jours de semaine observés"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Jours de semaine observés": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "relevés_réseau.stations_vides_à_lheure_la_plus_tendue": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Relevés réseau",
+			          "ConceptualProperty": "Stations vides à l'heure la plus tendue"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Stations vides à cette heure, en moyenne": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "relevés_réseau.heure_la_plus_tendue_en_semaine": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Relevés réseau",
+			          "ConceptualProperty": "Heure la plus tendue en semaine"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Heure la plus tendue, en semaine": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "calendrier.type_de_jour": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Calendrier",
+			          "ConceptualProperty": "Type de jour"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Type de jour": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "calendrier.date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Calendrier",
+			          "ConceptualProperty": "Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Période": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stations.station": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stations",
+			          "ConceptualProperty": "Station"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Station": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stations.état_actuel": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stations",
+			          "ConceptualProperty": "État actuel"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "État actuel": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stations.stations_audelà_de_leur_capacité": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stations",
+			          "ConceptualProperty": "Stations au-delà de leur capacité"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Stations au-delà de leur capacité": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stations.stations_muettes": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stations",
+			          "ConceptualProperty": "Stations muettes"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Stations muettes depuis plus de 2 h": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "publications_incomplètes.nombre_de_publications_incomplètes": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Publications incomplètes",
+			          "ConceptualProperty": "Nombre de publications incomplètes"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Publications incomplètes de la liste des stations": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "qualité_horaire.complétude_de_la_collecte": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Qualité horaire",
+			          "ConceptualProperty": "Complétude de la collecte"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Collectes prévues réalisées (heures complètes)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

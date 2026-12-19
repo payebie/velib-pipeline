@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "84c264bcf162562db3b1",
   "position": {
-    "x": 24.0,
-    "y": 92,
-    "z": 3000,
+    "x": 224,
+    "y": 88,
+    "z": 12000,
     "height": 92,
-    "width": 195.33333333333334,
-    "tabOrder": 3000
+    "width": 162,
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "card",
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "13D"
                 }
               }
             },
@@ -50,7 +50,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#17201c'"
+                      "Value": "'#152856'"
                     }
                   }
                 }
@@ -88,7 +88,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5b6762'"
+                      "Value": "'#5A6478'"
                     }
                   }
                 }

@@ -1,48 +1,48 @@
 {
   "name": "Velib",
   "dataColors": [
-    "#2b8a5e",
-    "#2f6bd8",
-    "#d6402b",
-    "#17201c",
-    "#7f8c86",
-    "#9aa6a0",
-    "#c4cbc8",
-    "#5b6762"
+    "#1FA884",
+    "#2484FD",
+    "#E04848",
+    "#152856",
+    "#27C196",
+    "#9AA3B5",
+    "#C5CBD6",
+    "#5A6478"
   ],
-  "foreground": "#17201c",
-  "foregroundNeutralSecondary": "#5b6762",
-  "foregroundNeutralTertiary": "#9aa6a0",
-  "background": "#ffffff",
-  "backgroundLight": "#f3f5f4",
-  "backgroundNeutral": "#dce2df",
-  "tableAccent": "#2b8a5e",
-  "good": "#2b8a5e",
-  "neutral": "#7f8c86",
-  "bad": "#d6402b",
-  "maximum": "#17201c",
-  "center": "#7f8c86",
-  "minimum": "#f3f5f4",
+  "foreground": "#152856",
+  "foregroundNeutralSecondary": "#5A6478",
+  "foregroundNeutralTertiary": "#9AA3B5",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F2F4F7",
+  "backgroundNeutral": "#E4E8EF",
+  "tableAccent": "#27C196",
+  "good": "#1FA884",
+  "neutral": "#9AA3B5",
+  "bad": "#E04848",
+  "maximum": "#152856",
+  "center": "#9AA3B5",
+  "minimum": "#F2F4F7",
   "textClasses": {
     "callout": {
-      "fontSize": 24,
+      "fontSize": 22,
       "fontFace": "Segoe UI Semibold",
-      "color": "#17201c"
+      "color": "#152856"
     },
     "title": {
       "fontSize": 12,
       "fontFace": "Segoe UI Semibold",
-      "color": "#17201c"
+      "color": "#152856"
     },
     "header": {
-      "fontSize": 12,
+      "fontSize": 11,
       "fontFace": "Segoe UI Semibold",
-      "color": "#17201c"
+      "color": "#152856"
     },
     "label": {
       "fontSize": 10,
       "fontFace": "Segoe UI",
-      "color": "#5b6762"
+      "color": "#5A6478"
     }
   },
   "visualStyles": {
@@ -53,7 +53,7 @@
             "show": true,
             "color": {
               "solid": {
-                "color": "#ffffff"
+                "color": "#FFFFFF"
               }
             },
             "transparency": 0
@@ -61,7 +61,13 @@
         ],
         "border": [
           {
-            "show": false
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E4E8EF"
+              }
+            },
+            "radius": 8
           }
         ],
         "dropShadow": [
@@ -74,7 +80,7 @@
             "show": true,
             "fontColor": {
               "solid": {
-                "color": "#17201c"
+                "color": "#152856"
               }
             },
             "fontSize": 12,
@@ -86,13 +92,13 @@
           {
             "gridlineColor": {
               "solid": {
-                "color": "#eef1ef"
+                "color": "#EEF1F5"
               }
             },
             "showAxisTitle": false,
             "labelColor": {
               "solid": {
-                "color": "#5b6762"
+                "color": "#5A6478"
               }
             }
           }
@@ -103,7 +109,7 @@
             "gridlineShow": false,
             "labelColor": {
               "solid": {
-                "color": "#5b6762"
+                "color": "#5A6478"
               }
             }
           }
@@ -113,7 +119,7 @@
             "showTitle": false,
             "labelColor": {
               "solid": {
-                "color": "#5b6762"
+                "color": "#5A6478"
               }
             }
           }
@@ -126,7 +132,7 @@
           {
             "color": {
               "solid": {
-                "color": "#f3f5f4"
+                "color": "#F2F4F7"
               }
             },
             "transparency": 0
@@ -136,7 +142,7 @@
           {
             "color": {
               "solid": {
-                "color": "#f3f5f4"
+                "color": "#F2F4F7"
               }
             },
             "transparency": 0
@@ -151,9 +157,230 @@
             "show": false
           }
         ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
         "visualHeader": [
           {
             "show": false
+          }
+        ]
+      }
+    },
+    "shape": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "image": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "actionButton": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "pageNavigator": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "layout": [
+          {
+            "orientation": 1,
+            "cellPadding": 6
+          }
+        ],
+        "pages": [
+          {
+            "showHiddenPages": false,
+            "showTooltipPages": false
+          }
+        ],
+        "fill": [
+          {
+            "$id": "default",
+            "show": true,
+            "fillColor": {
+              "solid": {
+                "color": "#152856"
+              }
+            },
+            "transparency": 0
+          },
+          {
+            "$id": "hover",
+            "fillColor": {
+              "solid": {
+                "color": "#22386E"
+              }
+            }
+          },
+          {
+            "$id": "selected",
+            "fillColor": {
+              "solid": {
+                "color": "#27C196"
+              }
+            }
+          }
+        ],
+        "text": [
+          {
+            "$id": "default",
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 11,
+            "horizontalAlignment": "left",
+            "leftMargin": 14
+          },
+          {
+            "$id": "hover",
+            "fontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          },
+          {
+            "$id": "selected",
+            "fontColor": {
+              "solid": {
+                "color": "#152856"
+              }
+            }
+          }
+        ],
+        "outline": [
+          {
+            "$id": "default",
+            "show": false
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#152856"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#152856"
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#152856"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#F7F8FA"
+              }
+            }
+          }
+        ],
+        "grid": [
+          {
+            "gridVertical": false,
+            "gridHorizontal": true,
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#EEF1F5"
+              }
+            }
           }
         ]
       }

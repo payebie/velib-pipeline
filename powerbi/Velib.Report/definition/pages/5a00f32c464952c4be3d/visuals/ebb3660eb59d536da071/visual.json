@@ -3,11 +3,11 @@
   "name": "ebb3660eb59d536da071",
   "position": {
     "x": 936,
-    "y": 92,
-    "z": 4000,
+    "y": 88,
+    "z": 14000,
     "height": 92,
     "width": 320,
-    "tabOrder": 4000
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "card",
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Journée type"
+                      "Entity": "Relevés réseau"
                     }
                   },
                   "Property": "Heure la plus tendue en semaine"
                 }
               },
-              "queryRef": "Journée type.Heure la plus tendue en semaine",
+              "queryRef": "Relevés réseau.Heure la plus tendue en semaine",
               "nativeQueryRef": "Heure la plus tendue en semaine",
               "displayName": "Heure la plus tendue, en semaine"
             }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -50,7 +50,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#d6402b'"
+                      "Value": "'#E04848'"
                     }
                   }
                 }
@@ -88,7 +88,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5b6762'"
+                      "Value": "'#5A6478'"
                     }
                   }
                 }

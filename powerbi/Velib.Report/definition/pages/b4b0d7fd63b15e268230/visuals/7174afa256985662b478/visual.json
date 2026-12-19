@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
   "name": "7174afa256985662b478",
   "position": {
-    "x": 1000,
-    "y": 18,
-    "z": 2000,
-    "height": 62,
-    "width": 256,
-    "tabOrder": 2000
+    "x": 1068,
+    "y": 10,
+    "z": 12000,
+    "height": 64,
+    "width": 188,
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "slicer",
@@ -28,7 +28,8 @@
               },
               "queryRef": "Stations.Station",
               "nativeQueryRef": "Station",
-              "active": true
+              "active": true,
+              "displayName": "Station"
             }
           ]
         }
@@ -75,17 +76,15 @@
                   "Value": "true"
                 }
               }
-            }
-          }
-        }
-      ],
-      "selection": [
-        {
-          "properties": {
-            "selectAllCheckboxEnabled": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6478'"
+                    }
+                  }
                 }
               }
             }

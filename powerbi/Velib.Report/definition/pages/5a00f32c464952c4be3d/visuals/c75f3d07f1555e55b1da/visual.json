@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
   "name": "c75f3d07f1555e55b1da",
   "position": {
-    "x": 24,
-    "y": 52,
-    "z": 1000,
+    "x": 224,
+    "y": 50,
+    "z": 9000,
     "height": 30,
-    "width": 900,
-    "tabOrder": 1000
+    "width": 600,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,15 +19,82 @@
               {
                 "textRuns": [
                   {
-                    "value": "Moyenne de chaque heure sur les jours collectés, jours ouvrés et week-end séparés.",
+                    "value": "Moyenne de chaque heure sur la période choisie, jours de semaine et week-end séparés.",
                     "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#5b6762"
+                      "fontSize": "10.5pt",
+                      "color": "#5A6478"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

@@ -57,11 +57,11 @@ table Stations
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'Capacité'
+	column Capacité
 		dataType: int64
 		formatString: #,0
 		lineageTag: adcd34cd-f5dd-5831-96de-b8ee09a8078d
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: capacity
 
 		annotation SummarizationSetBy = Automatic
@@ -86,7 +86,7 @@ table Stations
 		dataType: int64
 		formatString: #,0
 		lineageTag: b81bfa8b-ea6a-504a-90f4-6ce2de3f8826
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: bikes_available
 
 		annotation SummarizationSetBy = Automatic
@@ -95,7 +95,7 @@ table Stations
 		dataType: int64
 		formatString: #,0
 		lineageTag: 728d5839-c7b2-5536-9f00-51fa3f48b1cf
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: mechanical_available
 
 		annotation SummarizationSetBy = Automatic
@@ -104,7 +104,7 @@ table Stations
 		dataType: int64
 		formatString: #,0
 		lineageTag: c1ac7d36-cab5-5d03-8638-50ea3be86a55
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: ebike_available
 
 		annotation SummarizationSetBy = Automatic
@@ -113,7 +113,7 @@ table Stations
 		dataType: int64
 		formatString: #,0
 		lineageTag: e4946f45-6b3d-5ff5-a6e8-eb6be01b844c
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: docks_available
 
 		annotation SummarizationSetBy = Automatic
@@ -158,3 +158,4 @@ table Stations
 				    Etat
 
 	annotation PBI_ResultType = Table
+

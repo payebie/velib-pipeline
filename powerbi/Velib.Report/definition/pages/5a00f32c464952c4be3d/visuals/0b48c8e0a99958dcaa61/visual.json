@@ -3,11 +3,11 @@
   "name": "0b48c8e0a99958dcaa61",
   "position": {
     "x": 936,
-    "y": 508,
-    "z": 8000,
-    "height": 188,
+    "y": 500,
+    "z": 18000,
+    "height": 204,
     "width": 320,
-    "tabOrder": 8000
+    "tabOrder": 18000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,15 +19,82 @@
               {
                 "textRuns": [
                   {
-                    "value": "Les moyennes reposent sur les jours réellement collectés : avec peu de jours, une journée inhabituelle pèse lourd. La courbe du week-end apparaît après un samedi de collecte.",
+                    "value": "Une heure n'est tracée qu'à partir de six relevés. Avec peu de jours observés, une journée inhabituelle pèse lourd ; la courbe du week-end apparaît après un samedi de collecte.",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#5b6762"
+                      "color": "#5A6478"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

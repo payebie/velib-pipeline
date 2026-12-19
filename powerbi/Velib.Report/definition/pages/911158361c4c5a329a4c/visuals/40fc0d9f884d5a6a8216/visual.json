@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
   "name": "40fc0d9f884d5a6a8216",
   "position": {
-    "x": 1060.6666666666667,
-    "y": 92,
-    "z": 8000,
+    "x": 1094,
+    "y": 88,
+    "z": 17000,
     "height": 92,
-    "width": 195.33333333333334,
-    "tabOrder": 8000
+    "width": 162,
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "card",
@@ -28,7 +28,7 @@
               },
               "queryRef": "Relevés réseau.Écart sur une heure",
               "nativeQueryRef": "Écart sur une heure",
-              "displayName": "Vélos à quai, écart sur une heure"
+              "displayName": "Écart sur une heure"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -50,7 +50,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#17201c'"
+                      "Value": "'#152856'"
                     }
                   }
                 }
@@ -88,7 +88,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5b6762'"
+                      "Value": "'#5A6478'"
                     }
                   }
                 }

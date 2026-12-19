@@ -46,6 +46,8 @@ table 'Qualité horaire'
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column Collectes
 		dataType: int64
 		isHidden
@@ -95,3 +97,4 @@ table 'Qualité horaire'
 				    Jour
 
 	annotation PBI_ResultType = Table
+

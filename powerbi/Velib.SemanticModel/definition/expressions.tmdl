@@ -9,3 +9,4 @@ expression Base = "velib" meta [IsParameterQuery=true, Type="Text", IsParameterQ
 	lineageTag: c1f8cc3c-01cd-54eb-bd15-ab4cb674a612
 
 	annotation PBI_ResultType = Text
+

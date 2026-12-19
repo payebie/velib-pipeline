@@ -3,11 +3,11 @@
   "name": "8f1ed13599365d8dbf2c",
   "position": {
     "x": 936,
-    "y": 196,
-    "z": 5000,
+    "y": 190,
+    "z": 15000,
     "height": 92,
     "width": 320,
-    "tabOrder": 5000
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "card",
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Journée type"
+                      "Entity": "Relevés réseau"
                     }
                   },
                   "Property": "Stations vides à l'heure la plus tendue"
                 }
               },
-              "queryRef": "Journée type.Stations vides à l'heure la plus tendue",
+              "queryRef": "Relevés réseau.Stations vides à l'heure la plus tendue",
               "nativeQueryRef": "Stations vides à l'heure la plus tendue",
               "displayName": "Stations vides à cette heure, en moyenne"
             }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -50,7 +50,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#17201c'"
+                      "Value": "'#152856'"
                     }
                   }
                 }
@@ -88,7 +88,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5b6762'"
+                      "Value": "'#5A6478'"
                     }
                   }
                 }

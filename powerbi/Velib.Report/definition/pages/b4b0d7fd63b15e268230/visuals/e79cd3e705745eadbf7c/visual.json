@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
   "name": "e79cd3e705745eadbf7c",
   "position": {
-    "x": 636,
-    "y": 400,
-    "z": 5000,
-    "height": 296,
-    "width": 620,
-    "tabOrder": 5000
+    "x": 736,
+    "y": 404,
+    "z": 15000,
+    "height": 300,
+    "width": 520,
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "lineChart",
@@ -79,22 +79,9 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#2b8a5e'"
+                      "Value": "'#1FA884'"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "axisType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Scalar'"
                 }
               }
             }
@@ -128,6 +115,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
                 }
               }
             }

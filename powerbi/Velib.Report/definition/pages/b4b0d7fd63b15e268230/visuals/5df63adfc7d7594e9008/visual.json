@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
   "name": "5df63adfc7d7594e9008",
   "position": {
-    "x": 636,
-    "y": 92,
-    "z": 4000,
-    "height": 296,
-    "width": 620,
-    "tabOrder": 4000
+    "x": 736,
+    "y": 88,
+    "z": 14000,
+    "height": 304,
+    "width": 520,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -79,7 +79,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#d6402b'"
+                      "Value": "'#E04848'"
                     }
                   }
                 }
@@ -94,7 +94,7 @@
             "axisType": {
               "expr": {
                 "Literal": {
-                  "Value": "'Categorical'"
+                  "Value": "'Scalar'"
                 }
               }
             }

@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "9ca56a9b13f75f42bd16",
   "position": {
-    "x": 24,
-    "y": 52,
-    "z": 1000,
+    "x": 224,
+    "y": 50,
+    "z": 9000,
     "height": 30,
-    "width": 900,
-    "tabOrder": 1000
+    "width": 600,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,15 +19,82 @@
               {
                 "textRuns": [
                   {
-                    "value": "Disponibilité des stations de Paris et de la petite couronne, relevée toutes les cinq minutes.",
+                    "value": "Disponibilité des vélos et des stations au fil des relevés.",
                     "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#5b6762"
+                      "fontSize": "10.5pt",
+                      "color": "#5a6478"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

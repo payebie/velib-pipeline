@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "f596a9d96ea555598d66",
   "position": {
-    "x": 24,
-    "y": 92,
-    "z": 3000,
-    "height": 604,
-    "width": 600,
-    "tabOrder": 3000
+    "x": 224,
+    "y": 88,
+    "z": 13000,
+    "height": 616,
+    "width": 500,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "tableEx",
@@ -41,7 +41,8 @@
                 }
               },
               "queryRef": "Heures station.Part du temps vide",
-              "nativeQueryRef": "Part du temps vide"
+              "nativeQueryRef": "Part du temps vide",
+              "displayName": "Vide"
             },
             {
               "field": {
@@ -55,7 +56,8 @@
                 }
               },
               "queryRef": "Heures station.Part du temps pleine",
-              "nativeQueryRef": "Part du temps pleine"
+              "nativeQueryRef": "Part du temps pleine",
+              "displayName": "Pleine"
             },
             {
               "field": {
@@ -69,7 +71,8 @@
                 }
               },
               "queryRef": "Heures station.Vélos en moyenne",
-              "nativeQueryRef": "Vélos en moyenne"
+              "nativeQueryRef": "Vélos en moyenne",
+              "displayName": "Vélos"
             }
           ]
         }
@@ -103,7 +106,7 @@
                   "color": {
                     "expr": {
                       "Literal": {
-                        "Value": "'#f1b3a9'"
+                        "Value": "'#F4B4B4'"
                       }
                     }
                   }
@@ -114,7 +117,7 @@
                   "color": {
                     "expr": {
                       "Literal": {
-                        "Value": "'#f1b3a9'"
+                        "Value": "'#F4B4B4'"
                       }
                     }
                   }
@@ -125,7 +128,7 @@
                   "color": {
                     "expr": {
                       "Literal": {
-                        "Value": "'#ffffff'"
+                        "Value": "'#FFFFFF'"
                       }
                     }
                   }
@@ -159,7 +162,7 @@
                   "color": {
                     "expr": {
                       "Literal": {
-                        "Value": "'#b9c1bd'"
+                        "Value": "'#B9C2D8'"
                       }
                     }
                   }
@@ -170,7 +173,7 @@
                   "color": {
                     "expr": {
                       "Literal": {
-                        "Value": "'#b9c1bd'"
+                        "Value": "'#B9C2D8'"
                       }
                     }
                   }
@@ -181,7 +184,7 @@
                   "color": {
                     "expr": {
                       "Literal": {
-                        "Value": "'#ffffff'"
+                        "Value": "'#FFFFFF'"
                       }
                     }
                   }
@@ -205,6 +208,19 @@
           },
           "selector": {
             "metadata": "Heures station.Part du temps pleine"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

@@ -3,11 +3,11 @@
   "name": "19d2e1ba7b835f2cba27",
   "position": {
     "x": 936,
-    "y": 404,
-    "z": 7000,
+    "y": 394,
+    "z": 17000,
     "height": 92,
     "width": 320,
-    "tabOrder": 7000
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "card",
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Journée type"
+                      "Entity": "Relevés réseau"
                     }
                   },
                   "Property": "Jours de week-end observés"
                 }
               },
-              "queryRef": "Journée type.Jours de week-end observés",
+              "queryRef": "Relevés réseau.Jours de week-end observés",
               "nativeQueryRef": "Jours de week-end observés",
               "displayName": "Jours de week-end observés"
             }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -50,7 +50,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#17201c'"
+                      "Value": "'#152856'"
                     }
                   }
                 }
@@ -88,7 +88,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5b6762'"
+                      "Value": "'#5A6478'"
                     }
                   }
                 }

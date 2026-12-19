@@ -1,37 +1,31 @@
 /// Jours couverts par les relevés, pour filtrer toutes les pages sur une période.
 table Calendrier
-	dataCategory: Time
 	lineageTag: 95aa951a-6019-5a23-b47e-f2809976ba90
+	dataCategory: Time
 
 	column Date
-		dataType: dateTime
 		isKey
 		formatString: dd/mm/yyyy
 		lineageTag: 06260f8b-043f-50c5-bc5e-dc839e330a21
 		summarizeBy: none
 		isNameInferred
-		isDataTypeInferred
 		sourceColumn: [Date]
 
 		annotation SummarizationSetBy = Automatic
 
 	column Jour
-		dataType: string
 		lineageTag: 31dbf569-e7f9-54f6-847e-7b4dcb52691f
 		summarizeBy: none
 		isNameInferred
-		isDataTypeInferred
 		sourceColumn: [Jour]
 		sortByColumn: Date
 
 		annotation SummarizationSetBy = Automatic
 
 	column 'Type de jour'
-		dataType: string
 		lineageTag: 82292c64-7791-5320-91e4-1b4b62c60225
 		summarizeBy: none
 		isNameInferred
-		isDataTypeInferred
 		sourceColumn: [Type de jour]
 
 		annotation SummarizationSetBy = Automatic
@@ -47,3 +41,4 @@ table Calendrier
 				        "Jour", FORMAT([Date], "ddd d mmm", "fr-FR"),
 				        "Type de jour", IF(WEEKDAY([Date], 2) >= 6, "Week-end", "Semaine")
 				    )
+

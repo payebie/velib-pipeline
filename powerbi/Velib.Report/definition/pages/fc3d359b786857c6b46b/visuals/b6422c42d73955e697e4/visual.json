@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
   "name": "b6422c42d73955e697e4",
   "position": {
-    "x": 24.0,
-    "y": 92,
-    "z": 3000,
+    "x": 224,
+    "y": 88,
+    "z": 11000,
     "height": 92,
-    "width": 299.0,
-    "tabOrder": 3000
+    "width": 249,
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "card",
@@ -28,7 +28,7 @@
               },
               "queryRef": "Qualité horaire.Complétude de la collecte",
               "nativeQueryRef": "Complétude de la collecte",
-              "displayName": "Collectes prévues réalisées (heures complètes)"
+              "displayName": "Complétude de la collecte"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -50,7 +50,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#2b8a5e'"
+                      "Value": "'#1FA884'"
                     }
                   }
                 }
@@ -88,7 +88,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5b6762'"
+                      "Value": "'#5A6478'"
                     }
                   }
                 }

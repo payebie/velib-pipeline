@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "f921a8002fd75afe8538",
   "position": {
-    "x": 24,
-    "y": 52,
-    "z": 1000,
+    "x": 224,
+    "y": 50,
+    "z": 9000,
     "height": 30,
-    "width": 900,
-    "tabOrder": 1000
+    "width": 440,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,15 +19,82 @@
               {
                 "textRuns": [
                   {
-                    "value": "Stations classées une fois en service au moins 36 relevés (trois heures). Cliquez une ligne pour filtrer les graphiques.",
+                    "value": "Classées après 36 relevés en service.",
                     "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#5b6762"
+                      "fontSize": "10.5pt",
+                      "color": "#5a6478"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

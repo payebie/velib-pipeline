@@ -112,8 +112,77 @@ table 'Relevés réseau'
 		displayFolder: Réseau
 		lineageTag: 426f4b32-b066-5189-a389-9094d67806d1
 
+	/// Moyenne des relevés des jours de semaine (au moins six relevés).
+	measure 'Stations vides en semaine' =
+			VAR releves = CALCULATE(COUNTROWS('Relevés réseau'), KEEPFILTERS(Calendrier[Type de jour] = "Semaine"))
+			RETURN
+			    IF(releves >= 6, CALCULATE(AVERAGE('Relevés réseau'[Nb stations vides]), KEEPFILTERS(Calendrier[Type de jour] = "Semaine")))
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: 0909a780-6730-509e-a105-48a8be6bc944
+
+	measure 'Stations vides le week-end' =
+			VAR releves = CALCULATE(COUNTROWS('Relevés réseau'), KEEPFILTERS(Calendrier[Type de jour] = "Week-end"))
+			RETURN
+			    IF(releves >= 6, CALCULATE(AVERAGE('Relevés réseau'[Nb stations vides]), KEEPFILTERS(Calendrier[Type de jour] = "Week-end")))
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: 0a75f62c-dd08-5325-9bfb-e38ad0cdac13
+
+	measure 'Vélos à quai en semaine' =
+			VAR releves = CALCULATE(COUNTROWS('Relevés réseau'), KEEPFILTERS(Calendrier[Type de jour] = "Semaine"))
+			RETURN
+			    IF(releves >= 6, CALCULATE(AVERAGE('Relevés réseau'[Vélos disponibles]), KEEPFILTERS(Calendrier[Type de jour] = "Semaine")))
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: a297740d-aed6-55cc-a8e5-874992de22f5
+
+	measure 'Vélos à quai le week-end' =
+			VAR releves = CALCULATE(COUNTROWS('Relevés réseau'), KEEPFILTERS(Calendrier[Type de jour] = "Week-end"))
+			RETURN
+			    IF(releves >= 6, CALCULATE(AVERAGE('Relevés réseau'[Vélos disponibles]), KEEPFILTERS(Calendrier[Type de jour] = "Week-end")))
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: bee7f463-ed0d-5686-9cc1-bd266309eba7
+
+	measure 'Jours de semaine observés' = CALCULATE(DISTINCTCOUNT('Relevés réseau'[Jour]), KEEPFILTERS(Calendrier[Type de jour] = "Semaine")) + 0
+		formatString: 0
+		displayFolder: Journée type
+		lineageTag: c38d5747-86be-5932-9dc7-0ddd0786ec7b
+
+	measure 'Jours de week-end observés' = CALCULATE(DISTINCTCOUNT('Relevés réseau'[Jour]), KEEPFILTERS(Calendrier[Type de jour] = "Week-end")) + 0
+		formatString: 0
+		displayFolder: Journée type
+		lineageTag: eb0fcdda-2532-5a92-a81e-924da230d459
+
+	/// Heure des jours de semaine où les stations vides sont les plus nombreuses.
+	measure 'Heure la plus tendue en semaine' =
+			VAR heures =
+			    ADDCOLUMNS(
+			        VALUES('Relevés réseau'[Heure de la journée]),
+			        "@vides", [Stations vides en semaine]
+			    )
+			VAR pire = TOPN(1, FILTER(heures, NOT ISBLANK([@vides])), [@vides], DESC)
+			RETURN
+			    IF(NOT ISEMPTY(pire), MAXX(pire, 'Relevés réseau'[Heure de la journée]) & " h")
+		displayFolder: Journée type
+		lineageTag: a9584814-2e68-5596-aa90-4c0369066bcb
+
+	measure 'Stations vides à l''heure la plus tendue' =
+			VAR heures =
+			    ADDCOLUMNS(
+			        VALUES('Relevés réseau'[Heure de la journée]),
+			        "@vides", [Stations vides en semaine]
+			    )
+			VAR pire = TOPN(1, FILTER(heures, NOT ISBLANK([@vides])), [@vides], DESC)
+			RETURN
+			    MAXX(pire, [@vides])
+		formatString: #,0
+		displayFolder: Journée type
+		lineageTag: 233112bc-8000-558c-9f23-3fe34d1d470b
+
 	/// Heure du relevé (heure de Paris).
-	column 'Relevé'
+	column Relevé
 		dataType: dateTime
 		formatString: dd/mm/yyyy hh:nn
 		lineageTag: 588a52dd-c840-5b1c-a186-4ce3ea8f7970
@@ -131,6 +200,8 @@ table 'Relevés réseau'
 		sourceColumn: jour
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column 'Nb stations publiées'
 		dataType: int64
@@ -159,6 +230,8 @@ table 'Relevés réseau'
 		lineageTag: 499fb688-aa92-508e-85e1-069687ef6249
 		summarizeBy: none
 		sourceColumn: bikes_available
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -212,6 +285,15 @@ table 'Relevés réseau'
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Heure de la journée'
+		dataType: int64
+		formatString: 0
+		lineageTag: c5469eac-5816-5e7d-988e-0610ecf85bc3
+		summarizeBy: none
+		sourceColumn: heure
+
+		annotation SummarizationSetBy = Automatic
+
 	partition 'Relevés réseau' = m
 		mode: import
 		source =
@@ -220,8 +302,10 @@ table 'Relevés réseau'
 				    Donnees = Source{[Schema="marts", Item="mart_network_snapshot"]}[Data],
 				    Colonnes = Table.SelectColumns(Donnees, {"feed_updated_at_local", "stations_reporting", "stations_operational", "bikes_available", "mechanical_available", "ebike_available", "docks_available", "stations_empty", "stations_full"}),
 				    Types = Table.TransformColumnTypes(Colonnes, {{"feed_updated_at_local", type datetime}, {"stations_reporting", Int64.Type}, {"stations_operational", Int64.Type}, {"bikes_available", Int64.Type}, {"mechanical_available", Int64.Type}, {"ebike_available", Int64.Type}, {"docks_available", Int64.Type}, {"stations_empty", Int64.Type}, {"stations_full", Int64.Type}}),
-				    Jour = Table.AddColumn(Types, "jour", each DateTime.Date([feed_updated_at_local]), type date)
+				    Jour = Table.AddColumn(Types, "jour", each DateTime.Date([feed_updated_at_local]), type date),
+				    Heure = Table.AddColumn(Jour, "heure", each Time.Hour([feed_updated_at_local]), Int64.Type)
 				in
-				    Jour
+				    Heure
 
 	annotation PBI_ResultType = Table
+

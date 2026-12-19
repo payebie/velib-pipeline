@@ -77,3 +77,4 @@ table 'Profil station'
 				    TypeJour
 
 	annotation PBI_ResultType = Table
+
