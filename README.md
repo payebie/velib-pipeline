@@ -117,7 +117,7 @@ n'est classée qu'après 36 relevés en service.
 | Page | Contenu |
 |---|---|
 | Le réseau | Dernier relevé, vélos à quai et part des électriques, stations vides et pleines, écart sur une heure ; vélos par type et stations vides au fil du temps |
-| Carte | Chaque station au dernier relevé, colorée selon son état (vide, pleine, hors service, disponible), avec ses vélos et ses places libres au survol (visuel Azure Maps) |
+| Carte | Chaque station au dernier relevé, colorée selon son état (vide, pleine, hors service, disponible, absente du dernier relevé), avec ses vélos et ses places libres au survol (visuel Azure Maps) |
 | Journée type | Stations vides et vélos à quai selon l'heure, jours de semaine et week-end séparés ; heure la plus tendue ; nombre de jours observés |
 | Stations | Classement des stations le plus souvent vides ou pleines ; pour la station choisie, risque de la trouver vide heure par heure et vélos à quai |
 | Qualité des données | Complétude de la collecte, stations muettes, capacités dépassées, collectes par heure, publications incomplètes de la liste des stations |
@@ -132,6 +132,8 @@ vélos mécaniques, bleu pour les électriques, rouge pour les stations vides.
 ![Une journée type](docs/powerbi-journee-type.png)
 
 ![Stations à surveiller](docs/powerbi-stations.png)
+
+![Qualité des données](docs/powerbi-qualite.png)
 
 Pour l'ouvrir :
 
