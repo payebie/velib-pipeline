@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "aa34ccb117045cd79889",
   "position": {
     "x": 16,
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "14pt",
-                      "color": "#FFFFFF"
+                      "color": "#ffffff"
                     }
                   }
                 ]
@@ -34,7 +34,7 @@
                     "value": "Paris et petite couronne",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#B8C2D6"
+                      "color": "#b8c2d6"
                     }
                   }
                 ]
