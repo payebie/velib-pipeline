@@ -240,46 +240,60 @@ Quelques choix :
 
 ## Résultats mesurés
 
-Première collecte en continu sur un poste Windows avec Docker Desktop, du mercredi 16 décembre 2026
-à 5 h 57 au jeudi 17 décembre à 20 h 09 (heure de Paris), soit 38,2 heures.
+Collecte en continu sur un poste Windows avec Docker Desktop, du mercredi 16 décembre 2026 à 5 h 57
+au mardi 22 décembre à 1 h 34 (heure de Paris), soit 139,6 heures : cinq jours de semaine et un
+week-end.
 
 | Mesure | Résultat |
 |---|---|
-| Collectes de l'état des stations | 460, aucune manquée : 12 par heure pleine, jamais plus de 7 minutes d'écart |
-| États de station transformés | 701 500 (1 525 stations, dont environ 1 500 en service) |
-| Taille de la base au bout de 38 h | 271 Mo, dont 30 Mo de flux bruts compressés |
+| Collectes de l'état des stations | 1 640 relevés ; une seule interruption, de 3 h 13, le 18 décembre au soir (poste saturé) ; en dehors, 12 par heure pleine et jamais plus de 7 minutes d'écart |
+| Complétude de la collecte | 97,8 % : 1 631 collectes sur 1 668 attendues, hors première et dernière heure |
+| États de station transformés | 2 501 106 (1 525 stations publiées, dont environ 1 500 en service) |
+| Taille de la base au bout de 140 h | 1 077 Mo, soit environ 185 Mo par jour |
 
-![Vélos disponibles et stations vides sur 38 heures](docs/reseau-38h.png)
+![Vélos disponibles et stations vides sur toute la collecte](docs/reseau-periode.png)
 
 Ce que montrent les données :
 
-- Le réseau se vide aux heures de pointe. Les stations comptent jusqu'à 20 463 vélos à 6 h et
-  descendent à 17 052 à 18 h 45 : environ 3 400 vélos de moins à quai au retour du travail.
-- Les vélos électriques partent en premier : leur part parmi les vélos disponibles passe de 39,7 %
-  la nuit à 34,6 % au creux du soir.
-- Les stations vides sont les plus nombreuses en fin de matinée : de 25 à 21 h 45, elles passent à
-  173 le jeudi à 12 h 25, soit plus de 11 % des stations en service. Sur la période, 745 stations
-  n'ont jamais été vides ; une seule l'a été plus de la moitié du temps.
+- En semaine, le réseau se vide aux heures de pointe : en moyenne 20 026 vélos à quai à 6 h et
+  17 189 à 18 h, soit près de 2 800 vélos de moins au retour du travail.
+- Les vélos électriques partent en premier : en semaine, leur part parmi les vélos disponibles
+  passe de 39,7 % au milieu de la nuit à 34,8 % à 18 h.
+- En semaine, les stations vides sont les plus nombreuses en fin de matinée : 132 en moyenne à
+  12 h, contre 37 à minuit, avec un maximum de 173 le jeudi 17 décembre à 12 h 24 (11,5 % des
+  stations en service). Le week-end, la pointe est plus basse et plus tardive : 87,5 en moyenne
+  à 16 h.
+- Le week-end se lit avec prudence : il ne compte que deux jours, et environ 110 stations ont été
+  fermées (ni location ni retour) du jeudi 17 décembre à 21 h 39 au dimanche 20 décembre à 8 h 49.
+  Le samedi et le dimanche matin ont donc tourné avec 1 393 stations en service au lieu d'environ
+  1 500, ce qui explique en partie les vélos moins nombreux à quai ces jours-là.
+- Sur les 1 503 stations classées, 504 n'ont jamais été vides ; une seule l'a été plus de la
+  moitié du temps (Saint-Germain - Verdun, 61,8 %).
 
-Ce que les données réelles ont appris au pipeline (corrigé, et couvert par les jeux d'essai) :
+Ce que les données réelles ont appris au pipeline (corrigé, et couvert par les jeux d'essai ou
+les tests dbt) :
 
-- Le 17 décembre à 17 h 39 et à 18 h 39, le flux des caractéristiques a été publié sans
-  `stationCode` pour les 1 525 stations, puis corrigé cinq minutes plus tard. Sans précaution,
-  l'historique aurait créé 6 100 fausses versions de stations. Un attribut absent garde désormais
-  sa dernière valeur connue, et l'omission est mesurée.
+- Le flux des caractéristiques a été publié dix fois sans `stationCode` pour les 1 525 stations,
+  la première le 17 décembre à 17 h 39, chaque fois corrigé à la publication suivante, quatre à six
+  minutes plus tard. Sans précaution, l'historique aurait créé 30 500 fausses versions de stations.
+  Un attribut absent garde désormais sa dernière valeur connue, et l'omission est mesurée.
 - Environ une fois par heure, les stations sont republiées dans un autre ordre, avec le même
-  contenu : 30 copies stockées au lieu de 6 versions. L'empreinte du contenu ne dépend plus de
-  l'ordre.
-- Les stations se signalent environ une fois par heure (âge médian du dernier signal : 33 minutes).
-  Avec un seuil de 60 minutes, 4,9 % des états étaient marqués « signal figé », la plupart à tort.
-  À 120 minutes, il en reste 1,37 %, concentrés sur 29 stations, dont 18 muettes pendant toute la
-  période.
+  contenu : sur les 38 premières heures, 30 copies stockées au lieu de 6 versions. L'empreinte du
+  contenu ne dépend plus de l'ordre.
+- Les stations se signalent environ une fois par heure (âge médian du dernier signal : 32,5
+  minutes). Avec un seuil de 60 minutes, 4,7 % des états étaient marqués « signal figé », la
+  plupart à tort. À 120 minutes, il en reste 1,15 %, concentrés sur 37 stations, dont 19 muettes
+  pendant toute la période.
 
 ![Âge du dernier signal des stations installées](docs/age-dernier-signal.png)
 
-- 1,09 % des états annoncent plus de vélos et de bornettes libres que la capacité publiée. Ils
-  concernent 28 stations, dont 8 en dépassement à chaque relevé : pour celles-là, la capacité
+- 0,93 % des états annoncent plus de vélos et de bornettes libres que la capacité publiée. Ils
+  concernent 37 stations, dont 3 en dépassement à chaque relevé : pour celles-là, la capacité
   publiée ne semble pas à jour.
+- L'interruption du 18 décembre a révélé une faille du suivi : une heure sans aucune collecte
+  n'avait de ligne nulle part, si bien que la complétude, calculée sur les heures présentes,
+  affichait 99,2 % au lieu de 97,8 %. Le suivi part désormais de la série complète des heures
+  entre la première et la dernière collecte, et un test dbt le vérifie.
 
 Les graphiques sont produits par `scripts/figures.py` à partir de l'entrepôt.
 
@@ -319,13 +333,14 @@ uvicorn api:app --port 8501                           # http://localhost:8501
 ## Limites
 
 - Le flux ne donne que l'état présent : pas d'historique avant la mise en route, et une collecte
-  manquée ne se rattrape pas. Les résultats ci-dessus portent sur 38 heures, un mercredi et un
-  jeudi : ils ne disent rien du week-end ni des variations d'une semaine à l'autre. Le tableau de
-  bord affiche le nombre de jours derrière chaque moyenne pour cette raison.
+  manquée ne se rattrape pas. Les résultats ci-dessus portent sur moins de six jours, dont un
+  seul week-end, en partie amputé d'environ 110 stations fermées : ils ne disent rien des
+  variations d'une semaine à l'autre ni des saisons. Le tableau de bord et le rapport affichent le
+  nombre de jours derrière chaque moyenne pour cette raison.
 - Une station publiée pour la première fois après des états déjà transformés reste marquée
   inconnue sur ces états passés (les modèles incrémentaux ne les relisent pas).
 - Toutes les briques tournent sur une seule machine (LocalExecutor, une instance PostgreSQL). Le
-  volume reste modeste (1 525 stations, 288 collectes par jour, environ 170 Mo par jour en base) :
+  volume reste modeste (1 525 stations, 288 collectes par jour, environ 185 Mo par jour en base) :
   un entrepôt en colonnes et un exécuteur distribué ne se justifieraient qu'à plus grande échelle.
 - Aucune alerte n'est envoyée en cas d'échec : les échecs sont visibles dans Airflow, dans
   `monitoring.dq_status_hourly` et dans l'en-tête du tableau de bord quand la collecte s'arrête.

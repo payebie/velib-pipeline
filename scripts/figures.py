@@ -7,6 +7,7 @@ Demande matplotlib (pip install matplotlib).
 from __future__ import annotations
 
 import argparse
+from datetime import timedelta
 from pathlib import Path
 
 import matplotlib.dates as mdates
@@ -19,6 +20,8 @@ SERIES = "#257de0"  # emplacement 1 de la palette de référence, validé sur fo
 TEXT = "#191919"
 TEXT_2 = "#666666"
 GRID = "#e6e6e6"
+WEEKEND = "#f3f3f3"
+GAP = timedelta(minutes=15)  # au-delà, la courbe s'interrompt : pas de relevé, pas de trait
 
 LABELS = {
     "fr": {
@@ -34,6 +37,8 @@ LABELS = {
         "source": "Source : flux GBFS Vélib' Métropole, collecte du {start} au {end}, toutes les 5 minutes.",
         "days": ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
         "hour": "{d} {h}h",
+        "day": "{d} {n}",
+        "weekend": "week-end",
     },
     "en": {
         "bikes": "Bikes available at stations (stations in service)",
@@ -48,6 +53,8 @@ LABELS = {
         "source": "Source: Vélib' Métropole GBFS feeds, collected every 5 minutes from {start} to {end}.",
         "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         "hour": "{d} {h:02d}:00",
+        "day": "{d} {n}",
+        "weekend": "weekend",
     },
 }
 
@@ -80,25 +87,57 @@ def network(conn, lang: str, out: Path) -> None:
     t = [r[0] for r in rows]
     bikes = [r[1] for r in rows]
     empty = [r[2] for r in rows]
+    # Un point vide au milieu de chaque interruption de la collecte coupe la courbe.
+    tp, bp, ep = [t[0]], [bikes[0]], [empty[0]]
+    for i in range(1, len(t)):
+        if t[i] - t[i - 1] > GAP:
+            tp.append(t[i - 1] + (t[i] - t[i - 1]) / 2)
+            bp.append(float("nan"))
+            ep.append(float("nan"))
+        tp.append(t[i])
+        bp.append(bikes[i])
+        ep.append(empty[i])
+    long_period = t[-1] - t[0] > timedelta(days=3)
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True, dpi=150)
-    for ax, y, title in ((a1, bikes, L["bikes"]), (a2, empty, L["empty"])):
-        ax.plot(t, y, color=SERIES, linewidth=1.6)
+    for ax, y, title in ((a1, bp, L["bikes"]), (a2, ep, L["empty"])):
+        ax.plot(tp, y, color=SERIES, linewidth=1.2 if long_period else 1.6)
         ax.set_title(title, loc="left", fontsize=11, color=TEXT, pad=8)
         style(ax)
         ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: fmt_int(v, lang)))
+    # Fond gris sous les samedis et dimanches.
+    day = t[0].replace(hour=0, minute=0, second=0, microsecond=0)
+    first_weekend = True
+    while day <= t[-1]:
+        if day.weekday() == 5:
+            for ax in (a1, a2):
+                ax.axvspan(max(day, t[0]), min(day + timedelta(days=2), t[-1]), color=WEEKEND, zorder=0, linewidth=0)
+            if first_weekend:
+                label_x = max(day, t[0]) + timedelta(hours=2)
+                a1.text(label_x, max(bikes) * 1.005, L["weekend"], fontsize=8, color=TEXT_2, va="bottom")
+                first_weekend = False
+        day += timedelta(days=1)
     a1.set_ylim(min(bikes) * 0.96, max(bikes) * 1.02)
     a2.set_ylim(0, max(empty) * 1.12)
-    a2.xaxis.set_major_locator(mdates.HourLocator(byhour=range(0, 24, 6)))
-    a2.xaxis.set_major_formatter(
-        plt.FuncFormatter(
-            lambda v, _: L["hour"].format(d=L["days"][mdates.num2date(v).weekday()], h=mdates.num2date(v).hour)
+    a2.set_xlim(t[0], t[-1])
+    if long_period:
+        a2.xaxis.set_major_locator(mdates.DayLocator())
+        a2.xaxis.set_major_formatter(
+            plt.FuncFormatter(
+                lambda v, _: L["day"].format(d=L["days"][mdates.num2date(v).weekday()], n=mdates.num2date(v).day)
+            )
         )
-    )
+    else:
+        a2.xaxis.set_major_locator(mdates.HourLocator(byhour=range(0, 24, 6)))
+        a2.xaxis.set_major_formatter(
+            plt.FuncFormatter(
+                lambda v, _: L["hour"].format(d=L["days"][mdates.num2date(v).weekday()], h=mdates.num2date(v).hour)
+            )
+        )
     a2.set_xlabel(L["x"], color=TEXT_2, fontsize=9)
     period = {"start": t[0].strftime("%d/%m %H:%M"), "end": t[-1].strftime("%d/%m %H:%M")}
     fig.text(0.01, 0.005, L["source"].format(**period), fontsize=8, color=TEXT_2)
     fig.tight_layout(rect=(0, 0.02, 1, 1))
-    fig.savefig(out / f"reseau-38h{'' if lang == 'fr' else '-en'}.png", facecolor="white")
+    fig.savefig(out / f"reseau-periode{'' if lang == 'fr' else '-en'}.png", facecolor="white")
     plt.close(fig)
 
 
