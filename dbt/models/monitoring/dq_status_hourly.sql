@@ -3,6 +3,9 @@
 --
 -- La complétude compte les collectes par heure de chargement : l'horodatage publié par le flux
 -- peut avoir une minute de retard, et une collecte de 12:00 porter un flux de 11:59.
+-- Une heure sans aucune collecte n'a de ligne dans aucune des deux sources : la série d'heures
+-- entre la première et la dernière collecte la fait apparaître avec zéro collecte, sans quoi
+-- une panne complète sortirait du calcul au lieu de faire baisser la complétude.
 
 with anomalies as (
 
@@ -20,11 +23,20 @@ with anomalies as (
 
 ),
 
-collection as (
+collection_by_hour as (
 
     select date_trunc('hour', loaded_at) as hour_start, count(distinct loaded_at) as collection_runs
     from {{ ref('stg_velib__station_status') }}
     group by date_trunc('hour', loaded_at)
+
+),
+
+collection as (
+
+    select h.hour_start, coalesce(c.collection_runs, 0) as collection_runs
+    from (select min(hour_start) as first_hour, max(hour_start) as last_hour from collection_by_hour) as b
+    cross join lateral generate_series(b.first_hour, b.last_hour, interval '1 hour') as h(hour_start)
+    left join collection_by_hour as c using (hour_start)
 
 )
 
